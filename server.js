@@ -1,0 +1,90 @@
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const pool = require("./database");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Save Enrollment
+app.post("/enroll", async (req, res) => {
+
+    try {
+
+        const {
+            fullname,
+            age,
+            mobile,
+            email,
+            city,
+            program,
+            batch,
+            experience,
+            whyjoin
+        } = req.body;
+
+        const result = await pool.query(
+            `INSERT INTO enrollments
+            (fullname, age, mobile, email, city, program, batch, experience, whyjoin)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+            RETURNING id`,
+            [
+                fullname,
+                age,
+                mobile,
+                email,
+                city,
+                program,
+                batch,
+                experience,
+                whyjoin
+            ]
+        );
+
+        res.json({
+            success: true,
+            id: result.rows[0].id
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
+});
+
+// View all enrollments
+app.get("/enrollments", async (req, res) => {
+
+    try {
+
+        const result = await pool.query(
+            "SELECT * FROM enrollments ORDER BY created_at DESC"
+        );
+
+        res.json(result.rows);
+
+    } catch (err) {
+
+        res.status(500).json({
+            error: err.message
+        });
+
+    }
+
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+});

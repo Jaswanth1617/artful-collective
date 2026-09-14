@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Theatre - Artful Collective Chennai.">
+  <title>Theatre — Artful Collective</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="../style.css">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../artful-logo.png">
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header id="main-header" class="scrolled">
+    <div class="header-container">
+      <a href="../index.html" class="logo" id="header-logo">
+        <img src="../artful-logo.png" alt="Artful Collective Logo" class="logo-img">
+        <div class="logo-text">
+          <span class="logo-title">A ARTFUL COLLECTIVE</span>
+          <span class="logo-subtitle">CHENNAI · TAMIL NADU</span>
+        </div>
+      </a>
+
+      <!-- Navigation links -->
+      <nav class="nav-menu" id="nav-links">
+        <a href="../index.html#disciplines" class="nav-item">Programs</a>
+        <a href="../index.html#workshops" class="nav-item">Advanced</a>
+        <a href="../index.html#flagship" class="nav-item">Flagship</a>
+        <a href="../index.html#pathways" class="nav-item">Pathways</a>
+        <a href="../about.html" class="nav-item">About</a>
+        <a href="../gallery.html" class="nav-item">Gallery</a>
+        <a href="../contact.html" class="nav-item">Contact</a>
+      </nav>
+
+      <!-- Enroll button -->
+      <div class="enroll-action">
+        <a href="../enroll.html" class="enroll-btn" id="enroll-button">ENROLL</a>
+        <button class="mobile-menu-toggle" id="mobile-toggle" aria-label="Toggle Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Discipline/Workshop Detail Section -->
+  <section class="section workshops-section" style="padding-top: 10rem;">
+    <div class="workshop-detail-container container">
+      <a href="../index.html#disciplines" class="back-to-workshops-btn" aria-label="BACK TO DISCIPLINES">
+        <svg class="back-arrow-icon" width="20" height="16" viewBox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 8H1M1 8L8 15M1 8L8 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>BACK TO DISCIPLINES</span>
+      </a>
+
+      <div class="workshop-detail-grid">
+        <!-- Left Column: Image Frame & Gallery -->
+        <div class="workshop-detail-left-col">
+          <div class="workshop-detail-image-wrapper">
+            <video autoplay playsinline controls class="workshop-detail-image" id="main-event-img">
+              <source src="../theater.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div class="event-gallery-wrapper">
+            <h4 class="event-gallery-title">Discipline Photos & Media</h4>
+            <div class="event-gallery-grid">
+              <button class="event-gallery-thumb active" onclick="changeEventImage(this, '../theater.mp4')" type="button" title="Theatre Video">
+                <img src="../Theatre1.jpeg" alt="Theatre video preview">
+                <span class="video-thumb-badge">VIDEO</span>
+              </button>
+              <button class="event-gallery-thumb" onclick="changeEventImage(this, '../Theatre1.jpeg')" type="button" title="Theatre Photo 1">
+                <img src="../Theatre1.jpeg" alt="Theatre photo 1">
+              </button>
+              <button class="event-gallery-thumb" onclick="changeEventImage(this, '../Theatre2.jpeg')" type="button" title="Theatre Photo 2">
+                <img src="../Theatre2.jpeg" alt="Theatre photo 2">
+              </button>
+              <button class="event-gallery-thumb" onclick="changeEventImage(this, '../Theatre3.jpeg')" type="button" title="Theatre Photo 3">
+                <img src="../Theatre3.jpeg" alt="Theatre photo 3">
+              </button>
+              <button class="event-gallery-thumb" onclick="changeEventImage(this, '../Theatre4.jpg')" type="button" title="Theatre Photo 4">
+                <img src="../Theatre4.jpg" alt="Theatre photo 4">
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Info & Content -->
+        <div class="workshop-detail-content">
+          <div class="workshop-detail-header">
+            <span class="workshop-tag">PERFORMANCE</span>
+            <span class="workshop-num">01</span>
+          </div>
+          <h2 class="workshop-detail-title">Theatre</h2>
+
+          <div class="workshop-detail-meta-panel">
+            <div class="meta-item">
+              <span class="meta-label">INSTRUCTOR</span>
+              <span class="meta-value">Karthik Sundar</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">SCHEDULE</span>
+              <span class="meta-value">Mon, Wed, Fri</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">COHORT LIMIT</span>
+              <span class="meta-value">20 participants</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">LOCATION</span>
+              <span class="meta-value">Cathedral Road Blackbox</span>
+            </div>
+          </div>
+
+          <div class="workshop-detail-desc">
+            <blockquote class="highlighted-quote">
+              <span class="quote-mark">“</span>Lights, no camera, but all the action one needs<span class="quote-mark">”</span>
+            </blockquote>
+            <p>From the timeless works of Shakespeare to the emotionally stirring periodic stories of Ilango Adigal, theatre has always been more than performance; it is a mirror to the society we live in, and a vessel of our expression towards it. In our Theatre Lab, learners are gently encouraged to step into new roles, not just on stage, but within themselves. They use the stage as a tool to express powerful emotions, embrace their vulnerability, and confront their fears.</p>
+          </div>
+
+          <div class="workshop-detail-actions" id="detail-actions">
+            
+            <div style="margin-top: 2rem; border: 1px dashed rgba(15, 29, 92, 0.2); padding: 1.5rem; border-radius: 8px; text-align: center;">
+              <h4 style="font-family: var(--font-sans); color: var(--color-text-primary); margin-bottom: 0.5rem; font-weight: 600;">Upcoming Events</h4>
+              <p style="font-size: 0.9rem; color: var(--color-text-muted); margin: 0;">Schedule to be announced soon. Stay tuned!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Section -->
+  <footer class="footer-section" id="footer">
+    <div class="footer-decorations">
+      <div class="footer-blob"></div>
+      <svg class="footer-wave" width="400" height="200" viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-50 100 C100 40, 200 160, 350 80 C400 60, 450 120, 500 100" stroke="rgba(15, 29, 92, 0.04)" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <div class="container footer-container">
+      <!-- Left Column: Branding and Subscription -->
+      <div class="footer-brand-column">
+        <div class="logo footer-logo">
+          <img src="../artful-logo.png" alt="Artful Collective Logo" class="logo-img">
+          <div class="logo-text">
+            <span class="logo-title">A ARTFUL COLLECTIVE</span>
+            <span class="logo-subtitle">CHENNAI · TAMIL NADU</span>
+          </div>
+        </div>
+        <p class="footer-tagline">
+          A multidisciplinary arts and cultural institute. Studio open by appointment, Tuesday through Saturday.
+        </p>
+      </div>
+
+      <!-- Right Column: Info Links Grid -->
+      <div class="footer-links-grid">
+        <div class="footer-link-col">
+          <h4 class="footer-col-title">VISIT</h4>
+          <address class="footer-address">
+            No. 14, Cathedral Road<br>
+            Gopalapuram, Chennai 600 086<br>
+            Tamil Nadu, India
+          </address>
+        </div>
+        <div class="footer-link-col">
+          <h4 class="footer-col-title">ENGAGE</h4>
+          <a href="mailto:hello@artfulcollective.in" class="footer-contact-link">hello@artfulcollective.in</a>
+          <span class="footer-contact-link">+91 44 2811 0000</span>
+        </div>
+        <div class="footer-link-col">
+          <h4 class="footer-col-title">FOLLOW</h4>
+          <a href="https://www.instagram.com/aartfulcollective?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="footer-social-link">Instagram</a>
+          <a href="#" class="footer-social-link">Vimeo</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copyright and Credits -->
+    <div class="container footer-bottom">
+      <p class="copyright">&copy; 2026 Artful Collective. All rights reserved.</p>
+      <p class="credits">Crafted with care in Chennai.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Fade in the container
+      setTimeout(() => {
+        document.querySelector(".workshop-detail-container").classList.add("fade-in");
+      }, 100);
+    });
+  </script>
+</body>
+</html>
