@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="artful-logo.png">
 
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=1.6">
+  <link rel="stylesheet" href="style.css?v=2.1">
 </head>
 <body>
 
@@ -118,7 +118,7 @@
 
         <!-- 1. SOWMYA RAMACHADRAN -->
         <div class="team-card reveal-item" data-category="operations" data-name="sowmya ramachadran" data-role="art liaison and studio manager">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(1)" title="Click to view profile">
             <img src="assets/team/sowmya.jpg" alt="Sowmya Ramachadran" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Studio & Operations</span>
           </div>
@@ -139,7 +139,7 @@
 
         <!-- 2. M. NAVANITHA -->
         <div class="team-card reveal-item" data-category="community" data-name="m. navanitha" data-role="community engagement manager">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(2)" title="Click to view profile">
             <img src="assets/team/navanitha.jpg" alt="M. Navanitha" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Community Engagement</span>
           </div>
@@ -160,7 +160,7 @@
 
         <!-- 3. SAMPATH KUMAR -->
         <div class="team-card reveal-item" data-category="council" data-name="sampath kumar" data-role="cultural council member martial arts karate">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(3)" title="Click to view profile">
             <img src="assets/team/sampath.jpg" alt="Sampath Kumar" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Cultural Council</span>
           </div>
@@ -181,7 +181,7 @@
 
         <!-- 4. MOHAMMED ASHEEM B -->
         <div class="team-card reveal-item" data-category="community" data-name="mohammed asheem b" data-role="community engagement manager">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(4)" title="Click to view profile">
             <img src="assets/team/asheem.jpg" alt="Mohammed Asheem B" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Community Engagement</span>
           </div>
@@ -202,7 +202,7 @@
 
         <!-- 5. KANAGARAJ M -->
         <div class="team-card reveal-item" data-category="operations" data-name="kanagaraj m" data-role="operations co-manager artist engagement">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(5)" title="Click to view profile">
             <img src="assets/team/kanagaraj.jpg" alt="Kanagaraj M" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Studio & Operations</span>
           </div>
@@ -223,7 +223,7 @@
 
         <!-- 6. MUTHARASAN -->
         <div class="team-card reveal-item" data-category="council" data-name="mutharasan" data-role="cultural council member puppetry">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(6)" title="Click to view profile">
             <img src="assets/team/mutharasan.jpg" alt="Mutharasan" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Cultural Council</span>
           </div>
@@ -244,7 +244,7 @@
 
         <!-- 7. SRI ABIRAMI J -->
         <div class="team-card reveal-item" data-category="operations" data-name="sri abirami j" data-role="art liaison executive">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(7)" title="Click to view profile">
             <img src="assets/team/abirami.jpg" alt="Sri Abirami J" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Studio & Operations</span>
           </div>
@@ -265,7 +265,7 @@
 
         <!-- 8. ARUL MANI S -->
         <div class="team-card reveal-item" data-category="programs" data-name="arul mani s" data-role="project manager programs implementation">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(8)" title="Click to view profile">
             <img src="assets/team/arulmani.jpg" alt="Arul Mani S" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Programs & Implementation</span>
           </div>
@@ -286,7 +286,7 @@
 
         <!-- 9. GANESAN S -->
         <div class="team-card reveal-item" data-category="creative" data-name="ganesan s" data-role="creative consultant writing and content development">
-          <div class="team-card-image-wrap">
+          <div class="team-card-image-wrap" onclick="openTeamModal(9)" title="Click to view profile">
             <img src="assets/team/ganesan.jpg" alt="Ganesan S" class="team-card-img" loading="lazy">
             <span class="team-dept-badge">Creative & Media</span>
           </div>
@@ -330,7 +330,9 @@
       <button class="team-modal-close" onclick="closeTeamModal()" aria-label="Close modal">&times;</button>
       <div class="team-modal-grid">
         <div>
-          <img id="modal-img" src="" alt="" class="team-modal-img">
+          <div class="team-modal-img-wrap">
+            <img id="modal-img" src="" alt="" class="team-modal-img">
+          </div>
           <div style="margin-top: 1.25rem;">
             <span id="modal-dept" class="team-dept-badge" style="position: static; display: inline-block;"></span>
           </div>
@@ -482,7 +484,9 @@
     function openTeamModal(id) {
       const data = teamData[id];
       if (!data) return;
-      document.getElementById('modal-img').src = data.img;
+      const modalImg = document.getElementById('modal-img');
+      modalImg.src = data.img;
+      modalImg.dataset.name = data.name.toLowerCase();
       document.getElementById('modal-name').textContent = data.name;
       document.getElementById('modal-role').textContent = data.role;
       document.getElementById('modal-dept').textContent = data.dept;

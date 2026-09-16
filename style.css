@@ -551,19 +551,9 @@ img {
   }
 }
 
-/* Triangle Outline */
+/* Triangle Outline - Removed */
 .graphic-triangle {
-  position: absolute;
-  left: 55%;
-  top: 30%;
-  animation: gentle-float 15s ease-in-out infinite alternate;
-}
-
-@media (max-width: 768px) {
-  .graphic-triangle {
-    left: 80%;
-    top: 15%;
-  }
+  display: none !important;
 }
 
 /* Watercolor Splash */
@@ -770,124 +760,344 @@ img {
   animation: bounce-vertical 2s infinite;
 }
 
-/* --- Section 1: Eighteen Disciplines --- */
-/* --- Section 1: Twelve Disciplines (3-Column Image Cards Grid) --- */
+/* --- Section 1: Twelve Disciplines (New Modern Theme) --- */
+.disciplines-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.disciplines-container {
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .disciplines-container {
+    padding: 0 2.5rem;
+  }
+}
+
+.disciplines-header {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto 3.5rem auto;
+}
+
+.disciplines-header .section-tag {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  letter-spacing: 0.18em;
+}
+
+.disciplines-header .section-title {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  line-height: 1.15;
+}
+
+.disciplines-header .section-desc {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  max-width: 640px;
+  margin: 0 auto;
+}
+
 .disciplines-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
-@media (min-width: 576px) {
+@media (min-width: 680px) {
   .disciplines-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1160px) {
   .disciplines-grid {
     grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem 1.5rem;
   }
 }
 
+/* Base Card */
 .discipline-card {
-  background-color: var(--color-card-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 1.75rem 1.5rem 1.25rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 210px;
   position: relative;
+  display: flex;
+  background: #ffffff;
+  border-radius: 28px;
   overflow: hidden;
-  transition: var(--transition-normal);
-  box-shadow: var(--glass-shadow);
-  opacity: 1;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.05), 0 2px 8px -2px rgba(15, 23, 42, 0.02);
+  height: 196px;
+  text-decoration: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+  align-items: stretch;
 }
 
-.discipline-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
+@media (max-width: 575px) {
+  .discipline-card {
+    height: auto;
+    min-height: 175px;
+  }
+}
+
+.discipline-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 42px -8px rgba(15, 23, 42, 0.1), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
+  border-color: rgba(203, 213, 225, 0.95);
+}
+
+/* Card Media Side - Left Aligned (70% Cover) */
+.card-media-side {
+  position: relative;
+  width: 70%;
   height: 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.12) 100%);
-  z-index: 1;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 0;
 }
 
-.discipline-card-bg {
+/* Subtle organic backdrop blur and glow */
+.card-media-bg {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  filter: blur(24px);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.discipline-card:hover .card-media-bg {
+  opacity: 0.9;
+  transform: scale(1.08);
+}
+
+.card-media-img {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  opacity: 0.88;
-  filter: contrast(1.08) brightness(0.96);
-  z-index: 0;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, filter 0.4s ease;
-  pointer-events: none;
+  border-radius: 26px 44px 44px 26px;
+  z-index: 1;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.discipline-card:hover .discipline-card-bg {
-  opacity: 1;
-  filter: contrast(1.12) brightness(0.98);
-  transform: scale(1.06);
+.discipline-card:hover .card-media-img {
+  transform: scale(1.04);
 }
 
-.card-title,
-.discipline-card > div {
+/* Content Side - Right Aligned (30% Cover) */
+.card-info-side {
+  flex: 0 0 30%;
+  width: 30%;
+  padding: 1.1rem 0.85rem 0.85rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   position: relative;
   z-index: 2;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
-.discipline-card:hover {
-  background-color: var(--color-card-hover-bg);
-  border-color: var(--color-border-hover);
-  transform: translateY(-4px);
-  box-shadow: var(--glass-shadow-hover);
-  opacity: 1;
+/* Circle Badge Icon */
+.card-badge-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card-num {
-  font-size: 0.85rem;
+.card-badge-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.discipline-card:hover .card-badge-icon {
+  transform: scale(1.08) rotate(3deg);
+}
+
+/* Card Title */
+.card-name {
+  font-family: 'Plus Jakarta Sans', var(--font-sans), sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.3rem 0;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  word-break: break-word;
+}
+
+/* Card Tagline */
+.card-tagline {
+  font-family: 'Plus Jakarta Sans', var(--font-sans), sans-serif;
+  font-size: 0.76rem;
   font-weight: 500;
-  color: var(--color-text-muted);
-}
-
-.card-title {
-  font-family: var(--font-serif);
-  font-size: 1.85rem;
-  font-weight: 400;
-  color: var(--color-text-primary);
+  color: #64748b;
+  line-height: 1.3;
   margin: 0;
-  line-height: 1.2;
 }
 
-.card-line {
-  width: 25px;
+/* Arrow Button */
+.discipline-card .card-arrow-action {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  color: #1e293b;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.discipline-card:hover .card-arrow-action {
+  transform: scale(1.12) translateX(2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  color: #0f172a;
+}
+
+/* Individual Color Themes matching reference */
+
+/* 1. Theatre (Pink/Rose) */
+.theme-theatre {
+  background: radial-gradient(circle at 20% 50%, rgba(254, 205, 211, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-theatre .card-media-bg { background: linear-gradient(135deg, #fecdd3, #ffe4e6); }
+.theme-theatre .card-badge-icon { background-color: #fce7f3; color: #db2777; }
+.theme-theatre .card-arrow-action { background-color: #fce7f3; }
+
+/* 2. Mime (Purple/Lavender) */
+.theme-mime {
+  background: radial-gradient(circle at 20% 50%, rgba(233, 213, 255, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-mime .card-media-bg { background: linear-gradient(135deg, #e9d5ff, #f3e8ff); }
+.theme-mime .card-badge-icon { background-color: #ede9fe; color: #7c3aed; }
+.theme-mime .card-arrow-action { background-color: #ede9fe; }
+
+/* 3. Puppetry (Amber/Yellow) */
+.theme-puppetry {
+  background: radial-gradient(circle at 20% 50%, rgba(254, 240, 138, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-puppetry .card-media-bg { background: linear-gradient(135deg, #fef08a, #fef9c3); }
+.theme-puppetry .card-badge-icon { background-color: #fef3c7; color: #b45309; }
+.theme-puppetry .card-arrow-action { background-color: #fef08a; }
+
+/* 4. Storytelling (Sky Blue) */
+.theme-storytelling {
+  background: radial-gradient(circle at 20% 50%, rgba(186, 230, 253, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-storytelling .card-media-bg { background: linear-gradient(135deg, #bae6fd, #e0f2fe); }
+.theme-storytelling .card-badge-icon { background-color: #e0f2fe; color: #0284c7; }
+.theme-storytelling .card-arrow-action { background-color: #e0f2fe; }
+
+/* 5. Photography (Teal/Mint) */
+.theme-photography {
+  background: radial-gradient(circle at 20% 50%, rgba(167, 243, 208, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-photography .card-media-bg { background: linear-gradient(135deg, #a7f3d0, #d1fae5); }
+.theme-photography .card-badge-icon { background-color: #d1fae5; color: #059669; }
+.theme-photography .card-arrow-action { background-color: #d1fae5; }
+
+/* 6. Art Installation (Coral/Rose) */
+.theme-art-installation {
+  background: radial-gradient(circle at 20% 50%, rgba(254, 205, 211, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-art-installation .card-media-bg { background: linear-gradient(135deg, #fecdd3, #ffe4e6); }
+.theme-art-installation .card-badge-icon { background-color: #ffe4e6; color: #e11d48; }
+.theme-art-installation .card-arrow-action { background-color: #ffe4e6; }
+
+/* 7. Music (Violet/Indigo) */
+.theme-music {
+  background: radial-gradient(circle at 20% 50%, rgba(199, 210, 254, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-music .card-media-bg { background: linear-gradient(135deg, #c7d2fe, #e0e7ff); }
+.theme-music .card-badge-icon { background-color: #ede9fe; color: #6366f1; }
+.theme-music .card-arrow-action { background-color: #ede9fe; }
+
+/* 8. Dance (Peach/Orange) */
+.theme-dance {
+  background: radial-gradient(circle at 20% 50%, rgba(254, 215, 170, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-dance .card-media-bg { background: linear-gradient(135deg, #fed7aa, #ffedd5); }
+.theme-dance .card-badge-icon { background-color: #ffedd5; color: #ea580c; }
+.theme-dance .card-arrow-action { background-color: #ffedd5; }
+
+/* 9. Paraiyattam (Cyan/Blue) */
+.theme-paraiyattam {
+  background: radial-gradient(circle at 20% 50%, rgba(186, 230, 253, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-paraiyattam .card-media-bg { background: linear-gradient(135deg, #bae6fd, #e0f2fe); }
+.theme-paraiyattam .card-badge-icon { background-color: #e0f2fe; color: #0284c7; }
+.theme-paraiyattam .card-arrow-action { background-color: #bae6fd; }
+
+/* 10. Silambattam (Amber/Gold) */
+.theme-silambattam {
+  background: radial-gradient(circle at 20% 50%, rgba(254, 240, 138, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-silambattam .card-media-bg { background: linear-gradient(135deg, #fef08a, #fef9c3); }
+.theme-silambattam .card-badge-icon { background-color: #fef3c7; color: #d97706; }
+.theme-silambattam .card-arrow-action { background-color: #fef08a; }
+
+/* 11. Karate (Crimson/Red) */
+.theme-karate {
+  background: radial-gradient(circle at 20% 50%, rgba(254, 202, 202, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-karate .card-media-bg { background: linear-gradient(135deg, #fecaca, #fee2e2); }
+.theme-karate .card-badge-icon { background-color: #fee2e2; color: #dc2626; }
+.theme-karate .card-arrow-action { background-color: #fecaca; }
+
+/* 12. Community Radio (Indigo/Royal) */
+.theme-community-radio {
+  background: radial-gradient(circle at 20% 50%, rgba(199, 210, 254, 0.35) 0%, rgba(255, 255, 255, 0) 65%), #ffffff;
+}
+.theme-community-radio .card-media-bg { background: linear-gradient(135deg, #c7d2fe, #e0e7ff); }
+.theme-community-radio .card-badge-icon { background-color: #e0e7ff; color: #4338ca; }
+.theme-community-radio .card-arrow-action { background-color: #c7d2fe; }
+
+/* Bottom Campus Banner */
+.disciplines-campus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+}
+
+.campus-banner-line {
+  flex: 0 1 120px;
   height: 1px;
-  background-color: var(--color-text-primary);
-  opacity: 0.5;
-  transition: var(--transition-normal);
+  background: rgba(100, 116, 139, 0.28);
 }
 
-.discipline-card:hover .card-line {
-  width: 50px;
-  opacity: 1;
-}
-
-.discipline-card:hover .arrow-btn {
-  background-color: var(--color-text-primary);
-  color: var(--color-bg);
-  transform: rotate(-45deg);
+.campus-banner-text {
+  font-family: 'Plus Jakarta Sans', var(--font-sans), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #64748b;
+  text-transform: uppercase;
 }
 
 /* --- Section 2: Workshops --- */
@@ -3757,10 +3967,12 @@ footer {
   display: flex;
   flex-direction: column;
   position: relative;
+  opacity: 1 !important;
+  transform: none;
 }
 
 .team-card:hover {
-  transform: translateY(-8px);
+  transform: translateY(-8px) !important;
   box-shadow: var(--glass-shadow-hover);
   border-color: var(--color-border-hover);
   background: var(--color-card-hover-bg);
@@ -3772,18 +3984,72 @@ footer {
   aspect-ratio: 4 / 4.5;
   overflow: hidden;
   background-color: rgba(29, 27, 75, 0.05);
+  cursor: pointer;
 }
 
 .team-card-img {
   width: 100%;
   height: 100%;
   object-fit: cover !important;
-  object-position: top center !important;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  object-position: center 54% !important;
+  transform: scale(1.28);
+  transform-origin: center 54%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
 }
 
 .team-card:hover .team-card-img {
-  transform: scale(1.06);
+  transform: scale(1.42);
+}
+
+/* Custom fine-tuning for specific member portrait crops */
+.team-card[data-name="sampath kumar"] .team-card-img {
+  object-position: center 66% !important;
+  transform: scale(1.95);
+  transform-origin: center 66%;
+}
+
+.team-card[data-name="sampath kumar"]:hover .team-card-img {
+  transform: scale(2.12);
+}
+
+.team-card[data-name="sowmya ramachadran"] .team-card-img {
+  object-position: center 56% !important;
+  transform-origin: center 56%;
+}
+
+.team-card[data-name="m. navanitha"] .team-card-img {
+  object-position: center 58% !important;
+  transform-origin: center 58%;
+}
+
+.team-card[data-name="kanagaraj m"] .team-card-img {
+  object-position: 46% 71% !important;
+  transform: scale(1.68);
+  transform-origin: 46% 71%;
+}
+
+.team-card[data-name="kanagaraj m"]:hover .team-card-img {
+  transform: scale(1.85);
+}
+
+.team-card[data-name="mutharasan"] .team-card-img {
+  object-position: center 55% !important;
+  transform: scale(1.68);
+  transform-origin: center 55%;
+}
+
+.team-card[data-name="mutharasan"]:hover .team-card-img {
+  transform: scale(1.85);
+}
+
+.team-card[data-name="sri abirami j"] .team-card-img {
+  object-position: center 52% !important;
+  transform: scale(1.68);
+  transform-origin: center 52%;
+}
+
+.team-card[data-name="sri abirami j"]:hover .team-card-img {
+  transform: scale(1.85);
 }
 
 .team-dept-badge {
@@ -3948,13 +4214,78 @@ footer {
   }
 }
 
-.team-modal-img {
+.team-modal-img-wrap {
   width: 100%;
   border-radius: 16px;
   aspect-ratio: 4 / 4.5;
-  object-fit: cover !important;
-  object-position: top center !important;
+  overflow: hidden;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  background-color: rgba(29, 27, 75, 0.05);
+}
+
+.team-modal-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover !important;
+  object-position: center 54% !important;
+  transform: scale(1.28);
+  transform-origin: center 54%;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.team-modal-img-wrap:hover .team-modal-img {
+  transform: scale(1.38);
+}
+
+.team-modal-img[data-name="sampath kumar"] {
+  object-position: center 66% !important;
+  transform: scale(1.95);
+  transform-origin: center 66%;
+}
+
+.team-modal-img-wrap:hover .team-modal-img[data-name="sampath kumar"] {
+  transform: scale(2.12);
+}
+
+.team-modal-img[data-name="sowmya ramachadran"] {
+  object-position: center 56% !important;
+  transform-origin: center 56%;
+}
+
+.team-modal-img[data-name="m. navanitha"] {
+  object-position: center 58% !important;
+  transform-origin: center 58%;
+}
+
+.team-modal-img[data-name="kanagaraj m"] {
+  object-position: 46% 71% !important;
+  transform: scale(1.68);
+  transform-origin: 46% 71%;
+}
+
+.team-modal-img-wrap:hover .team-modal-img[data-name="kanagaraj m"] {
+  transform: scale(1.85);
+}
+
+.team-modal-img[data-name="mutharasan"] {
+  object-position: center 55% !important;
+  transform: scale(1.68);
+  transform-origin: center 55%;
+}
+
+.team-modal-img-wrap:hover .team-modal-img[data-name="mutharasan"] {
+  transform: scale(1.85);
+}
+
+.team-modal-img[data-name="sri abirami j"] {
+  object-position: center 52% !important;
+  transform: scale(1.68);
+  transform-origin: center 52%;
+}
+
+.team-modal-img-wrap:hover .team-modal-img[data-name="sri abirami j"] {
+  transform: scale(1.85);
 }
 
 .team-modal-name {

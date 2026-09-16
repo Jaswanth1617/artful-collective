@@ -203,10 +203,6 @@ document.addEventListener('DOMContentLoaded', () => {
           <circle cx="340" cy="260" r="100" stroke="rgba(15, 29, 92, 0.05)" stroke-width="1"/>
         </svg>
         
-        <!-- Triangle Outline -->
-        <svg class="graphic-triangle" width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="50,15 90,85 10,85" stroke="rgba(15, 29, 92, 0.3)" stroke-width="1.5" stroke-linejoin="round"/>
-        </svg>
         
         
         <!-- Flowy wave paths -->
