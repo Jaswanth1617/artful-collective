@@ -74,7 +74,7 @@
         <!-- Quick Stats Banner -->
         <div class="stats-grid reveal-item" style="margin-top: 2rem; grid-template-columns: repeat(3, 1fr);">
           <div class="stat-card" style="padding: 1.2rem;">
-            <span class="stat-number" data-target="9">9</span>
+            <span class="stat-number" data-target="11">11</span>
             <span class="stat-label">CORE LEADERS</span>
           </div>
           <div class="stat-card" style="padding: 1.2rem;">
@@ -98,11 +98,13 @@
       <div class="team-controls-bar reveal-item">
         <div class="team-filter-tabs" id="team-filter-tabs">
           <button class="team-tab-btn active" data-filter="all">All Members</button>
-          <button class="team-tab-btn" data-filter="community">Community Engagement</button>
+          <button class="team-tab-btn" data-filter="founder">Founders</button>
+          <button class="team-tab-btn" data-filter="trainer">Master Trainers</button>
+          <button class="team-tab-btn" data-filter="staff">Other Staff</button>
           <button class="team-tab-btn" data-filter="council">Cultural Council</button>
+          <button class="team-tab-btn" data-filter="community">Community Engagement</button>
           <button class="team-tab-btn" data-filter="operations">Studio & Operations</button>
-          <button class="team-tab-btn" data-filter="programs">Programs & Implementation</button>
-          <button class="team-tab-btn" data-filter="creative">Creative & Media</button>
+          <button class="team-tab-btn" data-filter="programs">Programs</button>
         </div>
 
         <div class="team-search-box">
@@ -113,198 +115,289 @@
         </div>
       </div>
 
-      <!-- Team Cards Grid -->
-      <div class="team-grid" id="team-grid">
-
-        <!-- 1. SOWMYA RAMACHADRAN -->
-        <div class="team-card reveal-item" data-category="operations" data-name="sowmya ramachadran" data-role="art liaison and studio manager">
-          <div class="team-card-image-wrap" onclick="openTeamModal(1)" title="Click to view profile">
-            <img src="assets/team/sowmya.jpg" alt="Sowmya Ramachadran" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Studio & Operations</span>
+      <!-- ================= 01. FOUNDERS ================= -->
+      <div class="team-tier-section" id="tier-founders">
+        <div class="team-tier-header reveal-item">
+          <div class="team-tier-title-wrap">
+            <span class="team-tier-number">01</span>
+            <div>
+              <span class="team-tier-badge">Vision & Foundation</span>
+              <h2 class="team-tier-title">Founders</h2>
+            </div>
           </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Sowmya Ramachadran</h3>
-            <span class="team-card-role">Art Liaison & Studio Manager</span>
-            <p class="team-card-bio">
-              I am a professional social worker committed to empowering communities through art and creativity. As an Art Liaison & Studio Manager, I coordinate artists, manage creative initiatives, and foster meaningful community partnerships. I believe in using the arts to inspire learning, inclusion, and positive social change.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(1)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
+          <p class="team-tier-desc">Pioneering cultural arts integration, social development leadership, and transformative educational practices across India.</p>
+        </div>
+
+        <div class="team-grid">
+          <!-- 10. MUTHTHAMIZH KALAI VIZHI -->
+          <div class="team-card reveal-item" data-group="founder" data-category="leadership" data-name="muththamizh kalai vizhi" data-role="founder cultural practitioner social development leader">
+            <div class="team-card-image-wrap" onclick="openTeamModal(10)" title="Click to view profile">
+              <div class="team-founder-avatar-wrap">
+                <img src="artful-watermark1.png" alt="Muththamizh Kalai Vizhi Emblem" class="team-founder-emblem">
+                <span class="team-founder-monogram">MKV</span>
+              </div>
+              <span class="team-dept-badge">Founder & Leadership</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Muththamizh Kalai Vizhi</h3>
+              <span class="team-card-role">Founder | Cultural Practitioner | Social Development Leader</span>
+              <p class="team-card-bio">
+                With over fourteen years of experience across arts, education and social development, Muththamizh has led large-scale programmes integrating traditional arts into public education systems. Her work has empowered thousands of young people while creating sustainable opportunities for traditional artists and cultural practitioners across India.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(10)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 11. ADITYA GOVINDARAJ -->
+          <div class="team-card reveal-item" data-group="founder" data-category="leadership" data-name="aditya govindaraj" data-role="co-founder wellbeing performance specialist">
+            <div class="team-card-image-wrap" onclick="openTeamModal(11)" title="Click to view profile">
+              <div class="team-founder-avatar-wrap">
+                <img src="artful-watermark1.png" alt="Aditya Govindaraj Emblem" class="team-founder-emblem">
+                <span class="team-founder-monogram">AG</span>
+              </div>
+              <span class="team-dept-badge">Co-Founder</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Aditya Govindaraj</h3>
+              <span class="team-card-role">Co-Founder | Wellbeing & Performance Specialist</span>
+              <p class="team-card-bio">
+                Aditya combines psychology, sports science, theatre and movement practices to design learning experiences that strengthen resilience, emotional wellbeing, leadership and performance. His work brings together the mind, body and creative expression as essential components of meaningful education.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(11)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- 2. M. NAVANITHA -->
-        <div class="team-card reveal-item" data-category="community" data-name="m. navanitha" data-role="community engagement manager">
-          <div class="team-card-image-wrap" onclick="openTeamModal(2)" title="Click to view profile">
-            <img src="assets/team/navanitha.jpg" alt="M. Navanitha" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Community Engagement</span>
+      <!-- ================= 02. MASTER TRAINERS ================= -->
+      <div class="team-tier-section" id="tier-trainers">
+        <div class="team-tier-header reveal-item">
+          <div class="team-tier-title-wrap">
+            <span class="team-tier-number">02</span>
+            <div>
+              <span class="team-tier-badge">Heritage & Mastery</span>
+              <h2 class="team-tier-title">Master Trainers</h2>
+            </div>
           </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">M. Navanitha</h3>
-            <span class="team-card-role">Community Engagement Manager</span>
-            <p class="team-card-bio">
-              I am a community engagement manager and dedicated social worker with a passion social impact. I am committed to empowering people, promoting inclusion, and collective leadership. I believe that empowering people through participation, trust, and shared ownership is the foundation of lasting social change
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(2)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
+          <p class="team-tier-desc">Distinguished master practitioners bringing historical lineage, authentic technique, and decades of disciplinary excellence.</p>
+        </div>
+
+        <div class="team-grid">
+          <!-- 3. SAMPATH KUMAR -->
+          <div class="team-card reveal-item" data-group="trainer" data-category="council" data-name="sampath kumar" data-role="cultural council member martial arts karate master trainer">
+            <div class="team-card-image-wrap" onclick="openTeamModal(3)" title="Click to view profile">
+              <img src="assets/team/sampath.jpg" alt="Sampath Kumar" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Cultural Council · Master Trainer</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Sampath Kumar</h3>
+              <span class="team-card-role">Cultural Council Member — Martial Arts (Karate)</span>
+              <p class="team-card-bio">
+                As a Cultural Council Member, and World Karate Federation (WKF) Judge, I am committed to excellence in martial arts, leadership, and community service. With extensive experience in karate instruction, officiating, and athlete development, I strive to uphold the highest standards of discipline, integrity, and sportsmanship. My mission is to promote the values of karate while inspiring individuals to achieve excellence both on and off the mat.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(3)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. MUTHARASAN -->
+          <div class="team-card reveal-item" data-group="trainer" data-category="council" data-name="mutharasan" data-role="cultural council member puppetry master trainer">
+            <div class="team-card-image-wrap" onclick="openTeamModal(6)" title="Click to view profile">
+              <img src="assets/team/mutharasan.jpg" alt="Mutharasan" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Cultural Council · Master Trainer</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Mutharasan</h3>
+              <span class="team-card-role">Cultural Council Member — Puppetry</span>
+              <p class="team-card-bio">
+                As a Cultural Council Member, I bring over 20 years of experience as a glove puppeteer, carrying forward the legacy of my father, Kalaimamani awardee Kalaivanan. Through puppetry, I promote cultural heritage, social awareness, and community engagement across Tamil Nadu. I have also collaborated with UNICEF on initiatives supporting children's welfare, education, and development.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(6)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- 3. SAMPATH KUMAR -->
-        <div class="team-card reveal-item" data-category="council" data-name="sampath kumar" data-role="cultural council member martial arts karate">
-          <div class="team-card-image-wrap" onclick="openTeamModal(3)" title="Click to view profile">
-            <img src="assets/team/sampath.jpg" alt="Sampath Kumar" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Cultural Council</span>
+      <!-- ================= 03. OTHER STAFF ================= -->
+      <div class="team-tier-section" id="tier-staff">
+        <div class="team-tier-header reveal-item">
+          <div class="team-tier-title-wrap">
+            <span class="team-tier-number">03</span>
+            <div>
+              <span class="team-tier-badge">Operations, Programs & Creative</span>
+              <h2 class="team-tier-title">Other Staff</h2>
+            </div>
           </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Sampath Kumar</h3>
-            <span class="team-card-role">Cultural Council Member Martial Arts-Karate</span>
-            <p class="team-card-bio">
-              As a Cultural Council Member, and World Karate Federation (WKF) Judge, I am committed to excellence in martial arts, leadership, and community service. With extensive experience in karate instruction, officiating, and athlete development, I strive to uphold the highest standards of discipline, integrity, and sportsmanship. My mission is to promote the values of karate while inspiring individuals to achieve excellence both on and off the mat.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(3)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
+          <p class="team-tier-desc">The dynamic team coordinating studio operations, field programs, community outreach, and strategic storytelling.</p>
+        </div>
+
+        <div class="team-grid">
+          <!-- 1. SOWMYA RAMACHADRAN -->
+          <div class="team-card reveal-item" data-group="staff" data-category="operations" data-name="sowmya ramachadran" data-role="art liaison and studio manager">
+            <div class="team-card-image-wrap" onclick="openTeamModal(1)" title="Click to view profile">
+              <img src="assets/team/sowmya.jpg" alt="Sowmya Ramachadran" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Studio & Operations</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Sowmya Ramachadran</h3>
+              <span class="team-card-role">Art Liaison & Studio Manager</span>
+              <p class="team-card-bio">
+                I am a professional social worker committed to empowering communities through art and creativity. As an Art Liaison & Studio Manager, I coordinate artists, manage creative initiatives, and foster meaningful community partnerships. I believe in using the arts to inspire learning, inclusion, and positive social change.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(1)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. M. NAVANITHA -->
+          <div class="team-card reveal-item" data-group="staff" data-category="community" data-name="m. navanitha" data-role="community engagement manager">
+            <div class="team-card-image-wrap" onclick="openTeamModal(2)" title="Click to view profile">
+              <img src="assets/team/navanitha.jpg" alt="M. Navanitha" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Community Engagement</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">M. Navanitha</h3>
+              <span class="team-card-role">Community Engagement Manager</span>
+              <p class="team-card-bio">
+                I am a community engagement manager and dedicated social worker with a passion social impact. I am committed to empowering people, promoting inclusion, and collective leadership. I believe that empowering people through participation, trust, and shared ownership is the foundation of lasting social change
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(2)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. MOHAMMED ASHEEM B -->
+          <div class="team-card reveal-item" data-group="staff" data-category="community" data-name="mohammed asheem b" data-role="community engagement manager">
+            <div class="team-card-image-wrap" onclick="openTeamModal(4)" title="Click to view profile">
+              <img src="assets/team/asheem.jpg" alt="Mohammed Asheem B" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Community Engagement</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Mohammed Asheem B</h3>
+              <span class="team-card-role">Community Engagement Manager</span>
+              <p class="team-card-bio">
+                As a Community Engagement Manager, I am passionate about creating opportunities for individuals and communities to learn, connect, and thrive. I work closely with partners, educators, and community members to implement initiatives that promote inclusion, collaboration, and positive social change through meaningful engagement.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(4)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. KANAGARAJ M -->
+          <div class="team-card reveal-item" data-group="staff" data-category="operations" data-name="kanagaraj m" data-role="operations co-manager artist engagement">
+            <div class="team-card-image-wrap" onclick="openTeamModal(5)" title="Click to view profile">
+              <img src="assets/team/kanagaraj.jpg" alt="Kanagaraj M" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Studio & Operations</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Kanagaraj M</h3>
+              <span class="team-card-role">Operations Co-Manager – Artist Engagement</span>
+              <p class="team-card-bio">
+                As an Operations Co-Manager – Artist Engagement, I specialize in building strong relationships with artists while ensuring seamless coordination of day-to-day operations. I manage artist communications, streamline engagement processes, coordinate schedules and collaborations, and work closely with cross-functional teams to deliver exceptional experiences. Passionate about fostering meaningful partnerships, I am committed to supporting artists and driving operational excellence in every project.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(5)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. SRI ABIRAMI J -->
+          <div class="team-card reveal-item" data-group="staff" data-category="operations" data-name="sri abirami j" data-role="art liaison executive">
+            <div class="team-card-image-wrap" onclick="openTeamModal(7)" title="Click to view profile">
+              <img src="assets/team/abirami.jpg" alt="Sri Abirami J" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Studio & Operations</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Sri Abirami J</h3>
+              <span class="team-card-role">Art Liaison Executive</span>
+              <p class="team-card-bio">
+                With experience in political consulting, my work sits at the intersection of strategy, education, the arts, and community engagement. Having worked on the recent election cycle and now in the social impact sector, I enjoy bringing people and ideas together to build thoughtful, engaging initiatives. Curious by nature and drawn to stories, people, and creative problem-solving, I enjoy finding new ways to turn ideas into experiences that connect and resonate.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(7)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. ARUL MANI S -->
+          <div class="team-card reveal-item" data-group="staff" data-category="programs" data-name="arul mani s" data-role="project manager programs implementation">
+            <div class="team-card-image-wrap" onclick="openTeamModal(8)" title="Click to view profile">
+              <img src="assets/team/arulmani.jpg" alt="Arul Mani S" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Programs & Implementation</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Arul Mani S</h3>
+              <span class="team-card-role">Project Manager – Programs & Implementation</span>
+              <p class="team-card-bio">
+                I am the Project Manager – Programs & Implementation at Artful Collective, with a background in social work and project management. I am passionate about designing and implementing community-driven education and arts initiatives that empower young people. My work focuses on building partnerships, strengthening program quality, and creating meaningful learning experiences through collaboration with schools, communities, and institutions. I believe in the transformative power of arts, education, and youth leadership to drive sustainable social change.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(8)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. GANESAN S -->
+          <div class="team-card reveal-item" data-group="staff" data-category="creative" data-name="ganesan s" data-role="creative consultant writing and content development">
+            <div class="team-card-image-wrap" onclick="openTeamModal(9)" title="Click to view profile">
+              <img src="assets/team/ganesan.jpg" alt="Ganesan S" class="team-card-img" loading="lazy">
+              <span class="team-dept-badge">Creative & Media</span>
+            </div>
+            <div class="team-card-body">
+              <h3 class="team-card-name">Ganesan S</h3>
+              <span class="team-card-role">Creative Consultant - Writing and Content Development</span>
+              <p class="team-card-bio">
+                As a Creative Consultant specializing in Writing and Content Development, I craft compelling narratives and strategic content that engage audiences and communicate ideas with clarity. I collaborate with artists, cultural organizations, and creative teams to develop impactful content across digital, print, and performance platforms, ensuring every story is authentic, meaningful, and audience-focused.
+              </p>
+              <div class="team-card-footer">
+                <button class="team-view-bio-btn" onclick="openTeamModal(9)">
+                  <span>READ FULL PROFILE</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-
-        <!-- 4. MOHAMMED ASHEEM B -->
-        <div class="team-card reveal-item" data-category="community" data-name="mohammed asheem b" data-role="community engagement manager">
-          <div class="team-card-image-wrap" onclick="openTeamModal(4)" title="Click to view profile">
-            <img src="assets/team/asheem.jpg" alt="Mohammed Asheem B" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Community Engagement</span>
-          </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Mohammed Asheem B</h3>
-            <span class="team-card-role">Community Engagement Manager</span>
-            <p class="team-card-bio">
-              As a Community Engagement Manager, I am passionate about creating opportunities for individuals and communities to learn, connect, and thrive. I work closely with partners, educators, and community members to implement initiatives that promote inclusion, collaboration, and positive social change through meaningful engagement.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(4)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. KANAGARAJ M -->
-        <div class="team-card reveal-item" data-category="operations" data-name="kanagaraj m" data-role="operations co-manager artist engagement">
-          <div class="team-card-image-wrap" onclick="openTeamModal(5)" title="Click to view profile">
-            <img src="assets/team/kanagaraj.jpg" alt="Kanagaraj M" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Studio & Operations</span>
-          </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Kanagaraj M</h3>
-            <span class="team-card-role">Operations Co-Manager – Artist Engagement</span>
-            <p class="team-card-bio">
-              As an Operations Co-Manager – Artist Engagement, I specialize in building strong relationships with artists while ensuring seamless coordination of day-to-day operations. I manage artist communications, streamline engagement processes, coordinate schedules and collaborations, and work closely with cross-functional teams to deliver exceptional experiences. Passionate about fostering meaningful partnerships, I am committed to supporting artists and driving operational excellence in every project.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(5)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 6. MUTHARASAN -->
-        <div class="team-card reveal-item" data-category="council" data-name="mutharasan" data-role="cultural council member puppetry">
-          <div class="team-card-image-wrap" onclick="openTeamModal(6)" title="Click to view profile">
-            <img src="assets/team/mutharasan.jpg" alt="Mutharasan" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Cultural Council</span>
-          </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Mutharasan</h3>
-            <span class="team-card-role">Cultural Council Member-Puppetry</span>
-            <p class="team-card-bio">
-              As a Cultural Council Member, I bring over 20 years of experience as a glove puppeteer, carrying forward the legacy of my father, Kalaimamani awardee Kalaivanan. Through puppetry, I promote cultural heritage, social awareness, and community engagement across Tamil Nadu. I have also collaborated with UNICEF on initiatives supporting children's welfare, education, and development.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(6)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 7. SRI ABIRAMI J -->
-        <div class="team-card reveal-item" data-category="operations" data-name="sri abirami j" data-role="art liaison executive">
-          <div class="team-card-image-wrap" onclick="openTeamModal(7)" title="Click to view profile">
-            <img src="assets/team/abirami.jpg" alt="Sri Abirami J" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Studio & Operations</span>
-          </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Sri Abirami J</h3>
-            <span class="team-card-role">ART LIAISON EXECUTIVE</span>
-            <p class="team-card-bio">
-              With experience in political consulting, my work sits at the intersection of strategy, education, the arts, and community engagement. Having worked on the recent election cycle and now in the social impact sector, I enjoy bringing people and ideas together to build thoughtful, engaging initiatives. Curious by nature and drawn to stories, people, and creative problem-solving, I enjoy finding new ways to turn ideas into experiences that connect and resonate.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(7)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 8. ARUL MANI S -->
-        <div class="team-card reveal-item" data-category="programs" data-name="arul mani s" data-role="project manager programs implementation">
-          <div class="team-card-image-wrap" onclick="openTeamModal(8)" title="Click to view profile">
-            <img src="assets/team/arulmani.jpg" alt="Arul Mani S" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Programs & Implementation</span>
-          </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Arul Mani S</h3>
-            <span class="team-card-role">Project Manager – Programs & Implementation</span>
-            <p class="team-card-bio">
-              I am the Project Manager – Programs & Implementation at Artful Collective, with a background in social work and project management. I am passionate about designing and implementing community-driven education and arts initiatives that empower young people. My work focuses on building partnerships, strengthening program quality, and creating meaningful learning experiences through collaboration with schools, communities, and institutions. I believe in the transformative power of arts, education, and youth leadership to drive sustainable social change.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(8)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 9. GANESAN S -->
-        <div class="team-card reveal-item" data-category="creative" data-name="ganesan s" data-role="creative consultant writing and content development">
-          <div class="team-card-image-wrap" onclick="openTeamModal(9)" title="Click to view profile">
-            <img src="assets/team/ganesan.jpg" alt="Ganesan S" class="team-card-img" loading="lazy">
-            <span class="team-dept-badge">Creative & Media</span>
-          </div>
-          <div class="team-card-body">
-            <h3 class="team-card-name">Ganesan S</h3>
-            <span class="team-card-role">Creative Consultant - Writing and content development</span>
-            <p class="team-card-bio">
-              As a Creative Consultant specializing in Writing and Content Development, I craft compelling narratives and strategic content that engage audiences and communicate ideas with clarity. I collaborate with artists, cultural organizations, and creative teams to develop impactful content across digital, print, and performance platforms, ensuring every story is authentic, meaningful, and audience-focused.
-            </p>
-            <div class="team-card-footer">
-              <button class="team-view-bio-btn" onclick="openTeamModal(9)">
-                <span>READ FULL PROFILE</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
       </div>
     </div>
   </section>
@@ -478,6 +571,20 @@
         dept: "Creative & Media",
         img: "assets/team/ganesan.jpg",
         bio: "As a Creative Consultant specializing in Writing and Content Development, I craft compelling narratives and strategic content that engage audiences and communicate ideas with clarity. I collaborate with artists, cultural organizations, and creative teams to develop impactful content across digital, print, and performance platforms, ensuring every story is authentic, meaningful, and audience-focused."
+      },
+      10: {
+        name: "Muththamizh Kalai Vizhi",
+        role: "Founder | Cultural Practitioner | Social Development Leader",
+        dept: "Founder & Leadership",
+        img: "artful-watermark1.png",
+        bio: "With over fourteen years of experience across arts, education and social development, Muththamizh has led large-scale programmes integrating traditional arts into public education systems. Her work has empowered thousands of young people while creating sustainable opportunities for traditional artists and cultural practitioners across India."
+      },
+      11: {
+        name: "Aditya Govindaraj",
+        role: "Co-Founder | Wellbeing & Performance Specialist",
+        dept: "Co-Founder",
+        img: "artful-watermark1.png",
+        bio: "Aditya combines psychology, sports science, theatre and movement practices to design learning experiences that strengthen resilience, emotional wellbeing, leadership and performance. His work brings together the mind, body and creative expression as essential components of meaningful education."
       }
     };
 
@@ -523,17 +630,19 @@
       const filterBtns = document.querySelectorAll('.team-tab-btn');
       const searchInput = document.getElementById('team-search-input');
       const cards = document.querySelectorAll('.team-card');
+      const tierSections = document.querySelectorAll('.team-tier-section');
 
       let currentFilter = 'all';
       let currentQuery = '';
 
       function filterGrid() {
         cards.forEach(card => {
-          const category = card.getAttribute('data-category');
-          const name = card.getAttribute('data-name').toLowerCase();
-          const role = card.getAttribute('data-role').toLowerCase();
+          const category = card.getAttribute('data-category') || '';
+          const group = card.getAttribute('data-group') || '';
+          const name = (card.getAttribute('data-name') || '').toLowerCase();
+          const role = (card.getAttribute('data-role') || '').toLowerCase();
 
-          const matchesCategory = (currentFilter === 'all' || category === currentFilter);
+          const matchesCategory = (currentFilter === 'all' || category === currentFilter || group === currentFilter);
           const matchesSearch = (!currentQuery || name.includes(currentQuery) || role.includes(currentQuery));
 
           if (matchesCategory && matchesSearch) {
@@ -541,6 +650,17 @@
           } else {
             card.style.display = 'none';
           }
+        });
+
+        // Toggle tier sections if all cards inside are hidden
+        tierSections.forEach(section => {
+          let hasVisibleCard = false;
+          section.querySelectorAll('.team-card').forEach(c => {
+            if (c.style.display !== 'none') {
+              hasVisibleCard = true;
+            }
+          });
+          section.style.display = hasVisibleCard ? 'block' : 'none';
         });
       }
 

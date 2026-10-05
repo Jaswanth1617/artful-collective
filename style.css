@@ -3944,11 +3944,114 @@ footer {
   pointer-events: none;
 }
 
+.team-tier-section {
+  margin-bottom: 4.5rem;
+  transition: opacity 0.3s ease;
+}
+
+.team-tier-header {
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(29, 27, 75, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .team-tier-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.team-tier-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.team-tier-number {
+  font-family: var(--font-serif);
+  font-size: 2.75rem;
+  font-weight: 400;
+  color: var(--color-pink);
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.team-tier-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-pink);
+  margin-bottom: 0.25rem;
+}
+
+.team-tier-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.team-tier-desc {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  max-width: 500px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.team-founder-avatar-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(232, 93, 117, 0.12) 0%, rgba(29, 27, 75, 0.05) 100%);
+  border-radius: inherit;
+  transition: background 0.4s ease;
+}
+
+.team-card:hover .team-founder-avatar-wrap {
+  background: radial-gradient(circle at center, rgba(232, 93, 117, 0.18) 0%, rgba(29, 27, 75, 0.08) 100%);
+}
+
+.team-founder-emblem {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  opacity: 0.85;
+  filter: drop-shadow(0 4px 12px rgba(232, 93, 117, 0.2));
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.team-card:hover .team-founder-emblem {
+  transform: scale(1.15) rotate(5deg);
+}
+
+.team-founder-monogram {
+  margin-top: 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--color-text-primary);
+  opacity: 0.85;
+}
+
 .team-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 2rem;
-  margin-bottom: 5rem;
+  margin-bottom: 2rem;
 }
 
 @media (min-width: 640px) {
@@ -4264,6 +4367,21 @@ footer {
   object-position: center 58% !important;
   transform-origin: center 58%;
 }
+
+.team-modal-img[data-name*="muththamizh"],
+.team-modal-img[data-name*="aditya"] {
+  object-fit: contain !important;
+  transform: scale(0.72) !important;
+  transform-origin: center center !important;
+  background: radial-gradient(circle, rgba(232, 93, 117, 0.15) 0%, rgba(29, 27, 75, 0.05) 100%);
+  padding: 1.5rem;
+}
+
+.team-modal-img-wrap:hover .team-modal-img[data-name*="muththamizh"],
+.team-modal-img-wrap:hover .team-modal-img[data-name*="aditya"] {
+  transform: scale(0.8) rotate(3deg) !important;
+}
+
 
 .team-modal-img[data-name="kanagaraj m"] {
   object-position: 46% 71% !important;
