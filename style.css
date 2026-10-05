@@ -2802,6 +2802,13 @@ footer {
   .partners-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .partners-grid .partner-item:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 0.5rem);
+    min-width: fit-content;
+  }
 }
 
 .partner-item {
