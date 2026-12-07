@@ -420,6 +420,17 @@ document.addEventListener('DOMContentLoaded', () => {
     threshold: 0.1
   });
 
+  // --- Impact Horizontal Marquee Seamless Clone ---
+  const impactMarqueeTrack = document.querySelector('.community-marquee-track');
+  if (impactMarqueeTrack) {
+    const firstGroup = impactMarqueeTrack.querySelector('.community-marquee-group');
+    if (firstGroup && impactMarqueeTrack.children.length === 1) {
+      const clone = firstGroup.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      impactMarqueeTrack.appendChild(clone);
+    }
+  }
+
   document.querySelectorAll('.stats-grid, .impact-section, .impact-pie-container').forEach(sec => {
     statsObserver.observe(sec);
   });

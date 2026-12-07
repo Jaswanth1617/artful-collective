@@ -83,23 +83,58 @@
         </div>
       </div>
 
-      <!-- Right Column: Stats Grid (Number Box) -->
-      <div class="stats-grid reveal-item">
-        <div class="stat-card">
-          <span class="stat-number" data-target="20">0</span>
-          <span class="stat-label">DISCIPLINES</span>
+      <!-- Right Column: Staggered Discipline Arches + Horizontal Stats Bar -->
+      <div class="hero-showcase reveal-item">
+        <div class="hero-arches" aria-label="Featured Art Disciplines">
+          <a href="discipline_08/index.html" class="hero-arch hero-arch--sm hero-arch--rose">
+            <div class="hero-arch-frame">
+              <img src="dance1.jpeg" alt="Dance" class="hero-arch-img" style="object-position: 52% 24%;">
+              <span class="hero-arch-pill">DANCE</span>
+            </div>
+          </a>
+          <a href="discipline_03/index.html" class="hero-arch hero-arch--md hero-arch--gold">
+            <div class="hero-arch-frame">
+              <img src="Puppetry1.JPG" alt="Puppetry" class="hero-arch-img" style="object-position: 62% 20%;">
+              <span class="hero-arch-pill">PUPPETRY</span>
+            </div>
+          </a>
+          <a href="discipline_02/index.html" class="hero-arch hero-arch--lg hero-arch--teal">
+            <div class="hero-arch-frame">
+              <img src="mime1.jpg" alt="Mime" class="hero-arch-img" style="object-position: 45% 22%;">
+              <span class="hero-arch-pill">MIME</span>
+            </div>
+          </a>
+          <a href="discipline_05/index.html" class="hero-arch hero-arch--md hero-arch--gold">
+            <div class="hero-arch-frame">
+              <img src="Photography1.jpg" alt="Photography" class="hero-arch-img" style="object-position: 46% 18%;">
+              <span class="hero-arch-pill">PHOTOGRAPHY</span>
+            </div>
+          </a>
+          <a href="discipline_10/index.html" class="hero-arch hero-arch--sm hero-arch--rose">
+            <div class="hero-arch-frame">
+              <img src="silambattam1.jpeg" alt="Silambattam" class="hero-arch-img" style="object-position: 39% 35%;">
+              <span class="hero-arch-pill">SILAMBATTAM</span>
+            </div>
+          </a>
         </div>
-        <div class="stat-card">
-          <span class="stat-number" data-suffix="+" data-target="40">0</span>
-          <span class="stat-label">RESIDENT ARTISTS</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-number" data-target="12">0</span>
-          <span class="stat-label">YEARS OF PRACTICE</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-number" data-suffix="k" data-target="2.4" data-decimals="1">0</span>
-          <span class="stat-label">ALUMNI</span>
+
+        <div class="stats-grid hero-stats-bar">
+          <div class="stat-card">
+            <span class="stat-number" data-target="20">0</span>
+            <span class="stat-label">DISCIPLINES</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" data-suffix="+" data-target="40">0</span>
+            <span class="stat-label">RESIDENT ARTISTS</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" data-target="12">0</span>
+            <span class="stat-label">YEARS OF PRACTICE</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" data-suffix="k" data-target="2.4" data-decimals="1">0</span>
+            <span class="stat-label">ALUMNI</span>
+          </div>
         </div>
       </div>
     </div>
@@ -119,182 +154,128 @@
           Over a decade of patient practice, deep community engagement, and transformative arts education across Tamil Nadu and India.
         </p>
 
-        <!-- 6 Stat Feature Cards Grid (Pie Chart Items 1-6) -->
-        <div class="community-feature-grid">
-          <!-- Stat 1: 150,000+ Students Impacted -->
-          <div class="community-feature-card has-bg-img">
-            <img src="Students Impacted.png" alt="Students Impacted background" class="stat-card-bg">
-            <div class="feature-icon-box navy">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-              </svg>
-            </div>
-            <div class="feature-info">
-              <h4 class="feature-card-title"><span class="stat-number" data-target="150000" data-suffix="+">0</span></h4>
-              <p class="feature-card-desc">Students impacted across schools & communities</p>
-            </div>
-          </div>
+        <!-- 6 Stat Feature Cards Horizontal Marquee (Pie Chart Items 1-6) -->
+        <div class="community-marquee-viewport">
+          <div class="community-marquee-track">
+            <div class="community-feature-grid community-marquee-group">
+              <!-- Stat 1: 150,000+ Students Impacted -->
+              <article class="community-feature-card">
+                <div class="community-card-media">
+                  <img src="Students Impacted.png" alt="Students impacted across schools and communities" class="community-card-photo" style="object-position: center 45%;">
+                </div>
+                <div class="community-card-body">
+                  <div class="community-card-top">
+                    <div class="feature-icon-box navy">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                      </svg>
+                    </div>
+                    <h4 class="feature-card-title"><span class="stat-number" data-target="150000" data-suffix="+">0</span></h4>
+                  </div>
+                  <p class="feature-card-desc">Students impacted across schools & communities</p>
+                </div>
+              </article>
 
-          <!-- Stat 2: 50,000+ Adults Engaged -->
-          <div class="community-feature-card has-bg-img">
-            <img src="Adults Engaged.png" alt="Adults Engaged background" class="stat-card-bg">
-            <div class="feature-icon-box purple">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-            </div>
-            <div class="feature-info">
-              <h4 class="feature-card-title"><span class="stat-number" data-target="50000" data-suffix="+">0</span></h4>
-              <p class="feature-card-desc">Adults engaged through public programmes</p>
-            </div>
-          </div>
+              <!-- Stat 2: 50,000+ Adults Engaged -->
+              <article class="community-feature-card">
+                <div class="community-card-media">
+                  <img src="Adults Engaged.png" alt="Adults engaged through public programmes" class="community-card-photo" style="object-position: center 25%;">
+                </div>
+                <div class="community-card-body">
+                  <div class="community-card-top">
+                    <div class="feature-icon-box purple">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                      </svg>
+                    </div>
+                    <h4 class="feature-card-title"><span class="stat-number" data-target="50000" data-suffix="+">0</span></h4>
+                  </div>
+                  <p class="feature-card-desc">Adults engaged through public programmes</p>
+                </div>
+              </article>
 
-          <!-- Stat 3: 450+ Traditional Artists -->
-          <div class="community-feature-card has-bg-img">
-            <img src="Traditional Artists & Educators across India.jpeg" alt="Traditional Artists & Educators across India background" class="stat-card-bg">
-            <div class="feature-icon-box magenta">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/>
-                <circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/>
-                <circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/>
-                <circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/>
-                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.92 0 1.7-.71 1.7-1.63 0-.44-.18-.85-.46-1.16-.27-.3-.44-.71-.44-1.21 0-.92.71-1.7 1.63-1.7h2.07c3.04 0 5.5-2.46 5.5-5.5 0-5.5-4.5-9.7-10-9.7z"/>
-              </svg>
-            </div>
-            <div class="feature-info">
-              <h4 class="feature-card-title"><span class="stat-number" data-target="450" data-suffix="+">0</span></h4>
-              <p class="feature-card-desc">Traditional artists & practitioners across India</p>
-            </div>
-          </div>
+              <!-- Stat 3: 450+ Traditional Artists -->
+              <article class="community-feature-card">
+                <div class="community-card-media">
+                  <img src="Traditional Artists & Educators across India.jpeg" alt="Traditional artists and practitioners across India" class="community-card-photo" style="object-position: center 22%;">
+                </div>
+                <div class="community-card-body">
+                  <div class="community-card-top">
+                    <div class="feature-icon-box magenta">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/>
+                        <circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/>
+                        <circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/>
+                        <circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.92 0 1.7-.71 1.7-1.63 0-.44-.18-.85-.46-1.16-.27-.3-.44-.71-.44-1.21 0-.92.71-1.7 1.63-1.7h2.07c3.04 0 5.5-2.46 5.5-5.5 0-5.5-4.5-9.7-10-9.7z"/>
+                      </svg>
+                    </div>
+                    <h4 class="feature-card-title"><span class="stat-number" data-target="450" data-suffix="+">0</span></h4>
+                  </div>
+                  <p class="feature-card-desc">Traditional artists & practitioners across India</p>
+                </div>
+              </article>
 
-          <!-- Stat 4: 12+ Years Working with Children -->
-          <div class="community-feature-card has-bg-img">
-            <img src="Working with children from all socio-economic communities.jpg" alt="Working with children from all socio-economic communities background" class="stat-card-bg">
-            <div class="feature-icon-box rose">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 16 14"/>
-              </svg>
-            </div>
-            <div class="feature-info">
-              <h4 class="feature-card-title"><span class="stat-number" data-target="12" data-suffix="+ Years">0</span></h4>
-              <p class="feature-card-desc">Working with all socio-economic communities</p>
-            </div>
-          </div>
+              <!-- Stat 4: 12+ Years Working with Children -->
+              <article class="community-feature-card">
+                <div class="community-card-media">
+                  <img src="Working with children from all socio-economic communities.jpg" alt="Working with children from all socio-economic communities" class="community-card-photo" style="object-position: center 32%;">
+                </div>
+                <div class="community-card-body">
+                  <div class="community-card-top">
+                    <div class="feature-icon-box rose">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                      </svg>
+                    </div>
+                    <h4 class="feature-card-title"><span class="stat-number" data-target="12" data-suffix="+ Years">0</span></h4>
+                  </div>
+                  <p class="feature-card-desc">Working with all socio-economic communities</p>
+                </div>
+              </article>
 
-          <!-- Stat 5: 20+ Structured Disciplines -->
-          <div class="community-feature-card has-bg-img">
-            <img src="Structured Wellness Disciplines with year-long curriculums.JPG" alt="Structured Wellness Disciplines with year-long curriculums background" class="stat-card-bg">
-            <div class="feature-icon-box coral">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-              </svg>
-            </div>
-            <div class="feature-info">
-              <h4 class="feature-card-title"><span class="stat-number" data-target="20" data-suffix="+">0</span> Disciplines</h4>
-              <p class="feature-card-desc">Structured art & wellness year-long curriculums</p>
-            </div>
-          </div>
+              <!-- Stat 5: 20+ Structured Disciplines -->
+              <article class="community-feature-card">
+                <div class="community-card-media">
+                  <img src="silambattam1.jpeg" alt="Structured art and wellness year-long curriculums" class="community-card-photo" style="object-position: 35% 30%;">
+                </div>
+                <div class="community-card-body">
+                  <div class="community-card-top">
+                    <div class="feature-icon-box coral">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                      </svg>
+                    </div>
+                    <h4 class="feature-card-title"><span class="stat-number" data-target="20" data-suffix="+">0</span> Disciplines</h4>
+                  </div>
+                  <p class="feature-card-desc">Structured art & wellness year-long curriculums</p>
+                </div>
+              </article>
 
-          <!-- Stat 6: 12 Master Trainers -->
-          <div class="community-feature-card has-bg-img">
-            <img src="Master Trainers bringing credibility and history.png" alt="Master Trainers bringing credibility and history background" class="stat-card-bg">
-            <div class="feature-icon-box amber">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="8" r="6"/>
-                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
-              </svg>
-            </div>
-            <div class="feature-info">
-              <h4 class="feature-card-title"><span class="stat-number" data-target="12">0</span> Master Trainers</h4>
-              <p class="feature-card-desc">Bringing credibility and history to the art</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Interactive Card Graphic + Remaining 3 Stat Badges -->
-      <div class="community-right-col reveal-item">
-        <div class="community-right-card">
-          <!-- Orbital Globe Animation Stage -->
-          <div class="community-orbital-stage">
-            <div class="orbital-dashed-ring"></div>
-            <div class="orbital-secondary-ring"></div>
-            
-            <!-- Central Art & Culture Emblem -->
-            <div class="orbital-center-circle" title="Artful Collective Impact Center">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>
-                <path d="M12 7v10M7 12h10"/>
-              </svg>
-            </div>
-
-            <!-- Floating Orbital Nodes -->
-            <div class="orbital-node node-1" title="12+ Years Perfecting Modules">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CA8A04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-              </svg>
-            </div>
-            <div class="orbital-node node-2" title="5+ Wellness Coaches">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-              </svg>
-            </div>
-            <div class="orbital-node node-3" title="4+ Years Govt Collaboration">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>
-              </svg>
-            </div>
-          </div>
-
-          <div class="community-card-divider"></div>
-
-          <!-- Bottom Stat Badges for Items 7, 8, 9 -->
-          <div class="right-card-stats-list">
-            <!-- Stat 7: 12+ Years Perfecting Modules -->
-            <div class="card-stat-row-item">
-              <div class="stat-mini-icon gold">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                </svg>
-              </div>
-              <div class="stat-mini-text">
-                <span class="mini-val"><span class="stat-number" data-target="12" data-suffix="+ Years">0</span></span>
-                <span class="mini-lbl">Perfecting modules with nationwide communities</span>
-              </div>
-            </div>
-
-            <!-- Stat 8: 5+ Wellness Coaches -->
-            <div class="card-stat-row-item">
-              <div class="stat-mini-icon teal">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-              </div>
-              <div class="stat-mini-text">
-                <span class="mini-val"><span class="stat-number" data-target="5" data-suffix="+ Wellness Coaches">0</span></span>
-                <span class="mini-lbl">Guiding you through understanding body & mind</span>
-              </div>
-            </div>
-
-            <!-- Stat 9: 4+ Years with Govt Departments -->
-            <div class="card-stat-row-item has-bg-img">
-              <img src="Working alongside Government Departments & Public Institutions.png" alt="Working alongside Government Departments & Public Institutions background" class="stat-card-bg">
-              <div class="stat-mini-icon sky">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>
-                </svg>
-              </div>
-              <div class="stat-mini-text">
-                <span class="mini-val"><span class="stat-number" data-target="4" data-suffix="+ Years">0</span></span>
-                <span class="mini-lbl">Working with Government Departments & Public Institutions</span>
-              </div>
+              <!-- Stat 6: 12 Master Trainers -->
+              <article class="community-feature-card">
+                <div class="community-card-media">
+                  <img src="Master Trainers bringing credibility and history.png" alt="Master trainers bringing credibility and history" class="community-card-photo" style="object-position: center 15%;">
+                </div>
+                <div class="community-card-body">
+                  <div class="community-card-top">
+                    <div class="feature-icon-box amber">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="6"/>
+                        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                      </svg>
+                    </div>
+                    <h4 class="feature-card-title"><span class="stat-number" data-target="12">0</span> Master Trainers</h4>
+                  </div>
+                  <p class="feature-card-desc">Bringing credibility and history to the art</p>
+                </div>
+              </article>
             </div>
           </div>
         </div>
@@ -789,94 +770,113 @@
       <div class="flagship-grid">
         <!-- Event 1 -->
         <a href="event_01/index.html" class="flagship-card reveal-item" data-event-id="1">
-          <img src="I have a dream/IMG_8019.JPG" alt="I Have a Dream background" class="flagship-card-bg">
-          <div class="flagship-header">
-            <span class="flagship-tag">IMMERSIVE CAMP</span>
-          </div>
-          <h3 class="flagship-title">I Have a Dream</h3>
-          <div class="card-footer" style="padding-top: 1rem; margin-top: auto;">
-            <span class="workshop-schedule">A Five-Day Immersive Arts Camp</span>
-            <div class="arrow-btn" aria-hidden="true" style="width: 32px; height: 32px;">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 8H15M15 8L8 1M15 8L8 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
+          <img src="I have a dream/IMG_8019.JPG" alt="I Have a Dream" class="flagship-card-bg" style="object-position: center 42%;">
+          <div class="flagship-card-content">
+            <span class="flagship-tag flagship-tag--amber">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 20h18L12 4 3 20z"/>
+                <path d="M12 14v6"/>
               </svg>
-            </div>
+              IMMERSIVE CAMP
+            </span>
+            <h3 class="flagship-title">I Have a Dream</h3>
+            <p class="flagship-card-desc">A Five-Day Immersive Arts Camp.</p>
+          </div>
+          <div class="arrow-btn" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 8H14M14 8L8.5 2.5M14 8L8.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
         </a>
 
         <!-- Event 2 -->
         <a href="event_02/index.html" class="flagship-card reveal-item" data-event-id="2">
-          <img src="Kalai Sei Karpi/MS HD Kalai Sei Karpi 2024 - 1.jpeg" alt="Kalai Sai Karpi background"
-            class="flagship-card-bg">
-          <div class="flagship-header">
-            <span class="flagship-tag">TEACHER TRAINING</span>
-          </div>
-          <h3 class="flagship-title">Kalai Sai Karpi</h3>
-          <div class="card-footer" style="padding-top: 1rem; margin-top: auto;">
-            <span class="workshop-schedule">Teachers Learning Through Art</span>
-            <div class="arrow-btn" aria-hidden="true" style="width: 32px; height: 32px;">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 8H15M15 8L8 1M15 8L8 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
+          <img src="Kalai Sei Karpi/MS HD Kalai Sei Karpi 2024 - 1.jpeg" alt="Kalai Sai Karpi" class="flagship-card-bg" style="object-position: center 22%;">
+          <div class="flagship-card-content">
+            <span class="flagship-tag flagship-tag--teal">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
               </svg>
-            </div>
+              TEACHER TRAINING
+            </span>
+            <h3 class="flagship-title">Kalai Sai Karpi</h3>
+            <p class="flagship-card-desc">Teachers Learning Through Art.</p>
+          </div>
+          <div class="arrow-btn" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 8H14M14 8L8.5 2.5M14 8L8.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
         </a>
 
         <!-- Event 3 -->
         <a href="event_03/index.html" class="flagship-card reveal-item" data-event-id="3">
-          <img src="Unseen Perspective/Unseen Perspective - jpg/IMG_7869.jpg" alt="Unseen Perspectives background"
-            class="flagship-card-bg">
-          <div class="flagship-header">
-            <span class="flagship-tag">EXHIBITION</span>
-          </div>
-          <h3 class="flagship-title">Unseen Perspectives</h3>
-          <div class="card-footer" style="padding-top: 1rem; margin-top: auto;">
-            <span class="workshop-schedule">Photography Exhibition</span>
-            <div class="arrow-btn" aria-hidden="true" style="width: 32px; height: 32px;">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 8H15M15 8L8 1M15 8L8 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
+          <img src="Unseen Perspective/Unseen Perspective - jpg/IMG_7869.jpg" alt="Unseen Perspectives" class="flagship-card-bg" style="object-position: center 24%;">
+          <div class="flagship-card-content">
+            <span class="flagship-tag flagship-tag--blue">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
               </svg>
-            </div>
+              EXHIBITION
+            </span>
+            <h3 class="flagship-title">Unseen Perspectives</h3>
+            <p class="flagship-card-desc">Photography Exhibition showcasing real stories.</p>
+          </div>
+          <div class="arrow-btn" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 8H14M14 8L8.5 2.5M14 8L8.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
         </a>
 
         <!-- Event 4 -->
         <a href="event_04/index.html" class="flagship-card reveal-item" data-event-id="4">
-          <img src="Pulam/IMG_8829.JPG" alt="Pulam background" class="flagship-card-bg">
-          <div class="flagship-header">
-            <span class="flagship-tag">EXHIBITION</span>
-          </div>
-          <h3 class="flagship-title">Pulam</h3>
-          <div class="card-footer" style="padding-top: 1rem; margin-top: auto;">
-            <span class="workshop-schedule">Folk Arts & Silambam Exhibition</span>
-            <div class="arrow-btn" aria-hidden="true" style="width: 32px; height: 32px;">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 8H15M15 8L8 1M15 8L8 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
+          <img src="Pulam/IMG_8829.JPG" alt="Pulam" class="flagship-card-bg" style="object-position: center 48%;">
+          <div class="flagship-card-content">
+            <span class="flagship-tag flagship-tag--pink">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
               </svg>
-            </div>
+              EXHIBITION
+            </span>
+            <h3 class="flagship-title">Pulam</h3>
+            <p class="flagship-card-desc">Folk Arts &amp; Silambam Exhibition.</p>
+          </div>
+          <div class="arrow-btn" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 8H14M14 8L8.5 2.5M14 8L8.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
         </a>
 
         <!-- Event 5 -->
         <a href="event_05/index.html" class="flagship-card reveal-item" data-event-id="5">
-          <img src="Kuzhanthaigal Sangamam/IMG_0132.JPG" alt="Kuzhanthaigal Sangamam background"
-            class="flagship-card-bg" style="object-position: center 20%;">
-          <div class="flagship-header">
-            <span class="flagship-tag">COMMUNITY GATHERING</span>
-          </div>
-          <h3 class="flagship-title">Kuzhanthaigal Sangamam</h3>
-          <div class="card-footer" style="padding-top: 1rem; margin-top: auto;">
-            <span class="workshop-schedule">Annual Children's Arts Confluence</span>
-            <div class="arrow-btn" aria-hidden="true" style="width: 32px; height: 32px;">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 8H15M15 8L8 1M15 8L8 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
+          <img src="Kuzhanthaigal Sangamam/IMG_0132.JPG" alt="Kuzhanthaigal Sangamam" class="flagship-card-bg" style="object-position: center 14%;">
+          <div class="flagship-card-content">
+            <span class="flagship-tag flagship-tag--purple">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
               </svg>
-            </div>
+              COMMUNITY GATHERING
+            </span>
+            <h3 class="flagship-title">Kuzhanthaigal Sangamam</h3>
+            <p class="flagship-card-desc">Annual Children's Arts Confluence.</p>
+          </div>
+          <div class="arrow-btn" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 8H14M14 8L8.5 2.5M14 8L8.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
         </a>
       </div>
