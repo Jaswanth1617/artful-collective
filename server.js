@@ -1,6 +1,8 @@
 require("dotenv").config();
 
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
 const cors = require("cors");
 const pool = require("./database");
 
@@ -82,6 +84,14 @@ app.get("/enrollments", async (req, res) => {
     }
 
 });
+
+const distDir = path.join(__dirname, "dist");
+if (fs.existsSync(distDir)) {
+    app.use(express.static(distDir));
+    app.get("/{*splat}", (req, res) => {
+        res.sendFile(path.join(distDir, "index.html"));
+    });
+}
 
 const PORT = process.env.PORT || 3000;
 
