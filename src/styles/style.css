@@ -2578,7 +2578,7 @@ img {
   border-radius: 10px;
 }
 
-/* --- Background Graphics — Fixed Global Overlay --- */
+/* --- Background Graphics â€” Fixed Global Overlay --- */
 /* The .hero-background-graphics is injected once into <body> as a fixed overlay.
    All page content sits above it via z-index on the page wrapper. */
 body > .hero-background-graphics {
@@ -2899,7 +2899,7 @@ footer {
 }
 
 .flagship-list li::before {
-  content: '•';
+  content: 'â€¢';
   position: absolute;
   left: 0;
   color: var(--color-text-primary);
@@ -3057,7 +3057,7 @@ footer {
 }
 
 .vision-card .vision-list li::before {
-  content: '•';
+  content: 'â€¢';
   position: absolute;
   left: 0;
   color: var(--color-text-primary);
@@ -3365,7 +3365,7 @@ footer {
 }
 
 .form-checkbox-item input[type="checkbox"]:checked::after {
-  content: '✓';
+  content: 'âœ“';
   color: var(--color-bg);
   font-size: 0.75rem;
   font-weight: bold;
@@ -3497,7 +3497,7 @@ footer {
 }
 
 .checkbox-option input[type="checkbox"]:checked::after {
-  content: '✓';
+  content: 'âœ“';
   color: var(--color-bg);
   font-size: 0.7rem;
   font-weight: bold;
@@ -5397,7 +5397,4 @@ footer {
 .no-results-msg p {
   color: var(--color-text-muted);
 }
-
-
-
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { contactInterests, contactMethods, contactRoles } from '../data/contactOptions';
+import { submitContactEnquiry } from '../services/contactApi';
 
 const initialFormState = {
   fullname: '',
@@ -17,6 +18,8 @@ const initialFormState = {
 export default function ContactPage() {
   const [form, setForm] = useState(initialFormState);
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submittedName, setSubmittedName] = useState('');
 
   const handleFieldChange = (field, value) => {
@@ -33,8 +36,9 @@ export default function ContactPage() {
     setErrors((prev) => ({ ...prev, interests: false }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
     const nextErrors = {};
 
     if (!form.fullname.trim()) nextErrors.fullname = true;
@@ -46,16 +50,47 @@ export default function ContactPage() {
     if (!form.enquiry.trim()) nextErrors.enquiry = true;
 
     setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
-    if (Object.keys(nextErrors).length === 0) {
+    const roleValue =
+      form.role === 'Other' && form.roleOther.trim()
+        ? `Other: ${form.roleOther.trim()}`
+        : form.role;
+    const interestsValue = form.interests
+      .map((item) =>
+        item === 'Other' && form.interestOther.trim()
+          ? `Other: ${form.interestOther.trim()}`
+          : item
+      )
+      .join(', ');
+
+    setIsSubmitting(true);
+    try {
+      await submitContactEnquiry({
+        fullname: form.fullname.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        city: form.city.trim(),
+        role: roleValue,
+        interests: interestsValue,
+        enquiry: form.enquiry.trim(),
+        contact_method: form.contactMethod,
+      });
+
       setSubmittedName(form.fullname.trim());
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      console.error('Contact enquiry submission error:', err);
+      setSubmitError('We could not send your enquiry right now. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleReset = () => {
     setForm(initialFormState);
     setErrors({});
+    setSubmitError('');
     setSubmittedName('');
   };
 
@@ -345,8 +380,19 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <button type="submit" className="btn btn-primary btn-submit-app" style={{ marginTop: '2rem' }}>
-                  LET’S CREATE TOGETHER &rarr;
+                {submitError && (
+                  <p role="alert" style={{ color: '#c62828', marginTop: '1rem', fontWeight: 500 }}>
+                    {submitError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-submit-app"
+                  style={{ marginTop: '2rem' }}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'SENDING...' : 'LET’S CREATE TOGETHER →'}
                 </button>
               </form>
             </div>

@@ -12,7 +12,7 @@ app.use(cors());
 app.use(express.json());
 
 // Save Enrollment
-app.post("/enroll", async (req, res) => {
+app.post(["/api/enroll", "/enroll"], async (req, res) => {
 
     try {
 
@@ -65,7 +65,7 @@ app.post("/enroll", async (req, res) => {
 });
 
 // View all enrollments
-app.get("/enrollments", async (req, res) => {
+app.get(["/api/enrollments", "/enrollments"], async (req, res) => {
 
     try {
 
@@ -83,6 +83,53 @@ app.get("/enrollments", async (req, res) => {
 
     }
 
+});
+
+// Save Contact Enquiry
+app.post(["/api/contact", "/contact"], async (req, res) => {
+    try {
+        const {
+            fullname,
+            email,
+            phone,
+            city,
+            role,
+            interests,
+            enquiry,
+            contact_method
+        } = req.body;
+
+        const result = await pool.query(
+            `INSERT INTO contact_enquiries
+            (fullname, email, phone, city, role, interests, enquiry, contact_method)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+            RETURNING id`,
+            [fullname, email, phone, city, role, interests, enquiry, contact_method]
+        );
+
+        res.json({
+            success: true,
+            id: result.rows[0].id
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+    }
+});
+
+// View all contact enquiries
+app.get(["/api/contact-enquiries", "/contact-enquiries"], async (req, res) => {
+    try {
+        const result = await pool.query(
+            "SELECT * FROM contact_enquiries ORDER BY created_at DESC"
+        );
+        res.json(result.rows);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 const distDir = path.join(__dirname, "dist");

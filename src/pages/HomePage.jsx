@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { heroArches, homeDisciplines } from '../data/disciplines';
 import { workshops } from '../data/workshops';
@@ -41,7 +41,22 @@ function ImpactMarqueeGroup({ hidden = false }) {
 }
 
 export default function HomePage() {
-  useRevealObserver('home');
+  const [publishedEvents, setPublishedEvents] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/public/events')
+      .then((res) => (res.ok ? res.json() : { events: [] }))
+      .then((data) => {
+        if (active) setPublishedEvents(data.events || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useRevealObserver(`home-${publishedEvents.length}`);
 
   return (
     <>
@@ -335,6 +350,61 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Published Upcoming Events from Admin Portal */}
+      {publishedEvents.length > 0 && (
+        <section className="section published-events-section" id="upcoming-events">
+          <div className="container grid-2-columns">
+            <div className="sticky-column-left">
+              <span className="section-tag reveal-item">UPCOMING EVENTS</span>
+              <h2 className="section-title reveal-item">
+                Live cohorts &amp;
+                <br />
+                <span className="italic-serif">schedules.</span>
+              </h2>
+              <p className="section-desc reveal-item">
+                Open programmes, performances, and workshops currently published for registration.
+              </p>
+            </div>
+
+            <div className="published-events-grid">
+              {publishedEvents.map((ev) => (
+                <article key={ev.id} className="published-event-card reveal-item revealed">
+                  {ev.cover_image_url && (
+                    <div className="published-event-media">
+                      <img src={ev.cover_image_url} alt={ev.title} loading="lazy" />
+                    </div>
+                  )}
+                  <div className="published-event-body">
+                    <div className="published-event-meta-top">
+                      <span>{ev.category}</span>
+                      {ev.event_date && <span>{ev.event_date}</span>}
+                    </div>
+                    <h3 className="published-event-title">{ev.title}</h3>
+                    <div className="published-event-details">
+                      {[
+                        [ev.start_time, ev.end_time].filter(Boolean).join(' – '),
+                        ev.venue,
+                        ev.max_capacity != null
+                          ? `${Math.max(0, ev.max_capacity - (ev.registered_count || 0))} seats left`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
+                    {ev.description && <p className="published-event-desc">{ev.description}</p>}
+                    <div style={{ marginTop: '0.5rem' }}>
+                      <Link to={`/enroll?event=${ev.id}`} className="btn btn-primary">
+                        REGISTER &rarr;
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Section 4: Learning Pathways */}
       <section className="section pathways-section" id="pathways">

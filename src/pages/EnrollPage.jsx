@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   accessibilityOptions,
   artformOptions,
@@ -92,12 +93,29 @@ function formatMultiList(items, otherText, fallback = 'None') {
 }
 
 export default function EnrollPage() {
+  const [searchParams] = useSearchParams();
+  const eventIdParam = searchParams.get('event') || '';
+  const [linkedEvent, setLinkedEvent] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedInfo, setSubmittedInfo] = useState(null);
   const [artformNotice, setArtformNotice] = useState('');
+
+  useEffect(() => {
+    if (!eventIdParam) {
+      setLinkedEvent(null);
+      return;
+    }
+    fetch('/api/public/events')
+      .then((r) => (r.ok ? r.json() : { events: [] }))
+      .then((data) => {
+        const found = (data.events || []).find((ev) => ev.id === eventIdParam);
+        if (found) setLinkedEvent(found);
+      })
+      .catch(() => {});
+  }, [eventIdParam]);
 
   const numericAge = parseInt(form.age, 10);
   const isUnder18 = !Number.isNaN(numericAge) && numericAge < 18;
@@ -242,14 +260,50 @@ Digital Signature: ${form.participantSig.trim()} on ${form.sigDate}
     try {
       await submitEnrollment(
         {
+          event_id: linkedEvent?.id || null,
           fullname: form.fullname.trim(),
-          age: form.age,
+          preferred_name: form.preferredname.trim() || null,
+          dob: form.dob || null,
+          age: form.age ? parseInt(form.age, 10) : null,
+          gender: genderVal,
+          photograph_name: form.photograph ? form.photograph.name : null,
           mobile: form.mobile.trim(),
           email: form.email.trim(),
+          address: form.address.trim(),
           city: cityVal,
+          state: stateVal,
+          pincode: form.pincode.trim(),
+          edu_category: form.eduCategory,
+          education_work: form.educationWork.trim() || null,
+          department_course: form.departmentCourse.trim() || null,
           program: artformsVal,
           batch: durationsVal,
           experience: form.prevExperience,
+          experience_details: form.prevExperienceDetails.trim() || null,
+          languages: languagesVal,
+          disability: form.disability,
+          disability_type: form.disabilityType.trim() || null,
+          accessibility_support: accessibilityVal,
+          health_conditions: form.healthConditions.trim() || 'None',
+          health_allergies: form.healthAllergies.trim() || 'None',
+          health_injuries: form.healthInjuries.trim() || 'None',
+          health_meds: form.healthMeds.trim() || 'None',
+          emergency_name: form.emergencyName.trim(),
+          emergency_relationship: form.emergencyRelationship.trim(),
+          emergency_phone: form.emergencyPhone.trim(),
+          emergency_alt_phone: form.emergencyAltPhone.trim() || null,
+          interests: interestsVal,
+          goals: goalsVal,
+          referral: referralVal,
+          consents: form.consents.join(', '),
+          parent_name: isUnder18 ? form.parentName.trim() : null,
+          parent_relationship: isUnder18 ? form.parentRelationship.trim() : null,
+          parent_phone: isUnder18 ? form.parentPhone.trim() : null,
+          parent_email: isUnder18 ? form.parentEmail.trim() : null,
+          parent_signature: isUnder18 ? form.parentSignature.trim() : null,
+          participant_sig_name: form.participantSigName.trim(),
+          participant_sig: form.participantSig.trim(),
+          sig_date: form.sigDate || null,
           whyjoin: compiledDetails,
         },
         {
@@ -306,6 +360,27 @@ Digital Signature: ${form.participantSig.trim()} on ${form.sigDate}
             Apply to our courses, intensives, and long-form programs. Space is limited for all cohorts to ensure deep
             mentoring and deliberate group practices.
           </p>
+          {linkedEvent && (
+            <div
+              style={{
+                marginTop: '1.25rem',
+                padding: '1rem 1.15rem',
+                borderRadius: '12px',
+                background: 'rgba(255, 255, 255, 0.78)',
+                border: '1px solid var(--color-border)',
+              }}
+            >
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--color-pink)' }}>
+                REGISTERING FOR EVENT
+              </div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 600 }}>
+                {linkedEvent.title}
+              </div>
+              <div style={{ fontSize: '0.86rem', color: 'var(--color-text-muted)' }}>
+                {[linkedEvent.event_date, linkedEvent.venue].filter(Boolean).join(' · ')}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="enroll-form-container">

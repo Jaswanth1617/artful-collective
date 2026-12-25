@@ -10,6 +10,7 @@ import GalleryPage from './pages/GalleryPage';
 import ContactPage from './pages/ContactPage';
 import EnrollPage from './pages/EnrollPage';
 import DetailPage from './pages/DetailPage';
+import AdminApp from '../admin/AdminApp';
 import { useLenisScroll } from './hooks/useLenisScroll';
 
 const ROUTE_TITLES = {
@@ -36,6 +37,8 @@ function ScrollAndTitleManager() {
   }, [pathname]);
 
   useEffect(() => {
+    if (pathname.startsWith('/admin')) return undefined;
+
     if (hash) {
       const timer = setTimeout(() => {
         scrollToSectionId(hash);
@@ -54,7 +57,7 @@ function ScrollAndTitleManager() {
   return null;
 }
 
-function AppShell() {
+function PublicLayout({ children }) {
   const [scrollY, setScrollY] = useState(0);
 
   useLenisScroll({
@@ -73,40 +76,54 @@ function AppShell() {
 
   return (
     <>
-      <ScrollAndTitleManager />
       <BackgroundGraphics />
       <Header scrollY={scrollY} />
-      <main>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/index.html" element={<Navigate to="/" replace />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/about.html" element={<Navigate to="/about" replace />} />
-          <Route path="/team" element={<TeamPage />} />
-          <Route path="/team.html" element={<Navigate to="/team" replace />} />
-          <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/gallery.html" element={<Navigate to="/gallery" replace />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
-          <Route path="/enroll" element={<EnrollPage />} />
-          <Route path="/enroll.html" element={<Navigate to="/enroll" replace />} />
-
-          <Route path="/discipline/:id" element={<DetailPage kind="discipline" />} />
-          <Route path="/workshop/:id" element={<DetailPage kind="workshop" />} />
-          <Route path="/event/:id" element={<DetailPage kind="event" />} />
-
-          {/* Legacy static HTML route redirects */}
-          <Route path="/discipline_:id" element={<LegacyDetailRedirect kind="discipline" />} />
-          <Route path="/discipline_:id/index.html" element={<LegacyDetailRedirect kind="discipline" />} />
-          <Route path="/workshop_:id" element={<LegacyDetailRedirect kind="workshop" />} />
-          <Route path="/workshop_:id/index.html" element={<LegacyDetailRedirect kind="workshop" />} />
-          <Route path="/event_:id" element={<LegacyDetailRedirect kind="event" />} />
-          <Route path="/event_:id/index.html" element={<LegacyDetailRedirect kind="event" />} />
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
+      <main>{children}</main>
       <Footer />
+    </>
+  );
+}
+
+function AppShell() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+
+  return (
+    <>
+      <ScrollAndTitleManager />
+      {isAdminRoute ? (
+        <AdminApp />
+      ) : (
+        <PublicLayout>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/index.html" element={<Navigate to="/" replace />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/about.html" element={<Navigate to="/about" replace />} />
+            <Route path="/team" element={<TeamPage />} />
+            <Route path="/team.html" element={<Navigate to="/team" replace />} />
+            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/gallery.html" element={<Navigate to="/gallery" replace />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
+            <Route path="/enroll" element={<EnrollPage />} />
+            <Route path="/enroll.html" element={<Navigate to="/enroll" replace />} />
+
+            <Route path="/discipline/:id" element={<DetailPage kind="discipline" />} />
+            <Route path="/workshop/:id" element={<DetailPage kind="workshop" />} />
+            <Route path="/event/:id" element={<DetailPage kind="event" />} />
+
+            <Route path="/discipline_:id" element={<LegacyDetailRedirect kind="discipline" />} />
+            <Route path="/discipline_:id/index.html" element={<LegacyDetailRedirect kind="discipline" />} />
+            <Route path="/workshop_:id" element={<LegacyDetailRedirect kind="workshop" />} />
+            <Route path="/workshop_:id/index.html" element={<LegacyDetailRedirect kind="workshop" />} />
+            <Route path="/event_:id" element={<LegacyDetailRedirect kind="event" />} />
+            <Route path="/event_:id/index.html" element={<LegacyDetailRedirect kind="event" />} />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </PublicLayout>
+      )}
     </>
   );
 }

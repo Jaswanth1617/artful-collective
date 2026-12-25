@@ -69,7 +69,7 @@ export const aboutStats = [
     label: 'Working with children from all socio-economic communities',
   },
   {
-    image: '/Structured Wellness Disciplines with year-long curriculums.JPG',
+    image: '/Structured Wellness Disciplines with year-long curriculums.jpg',
     alt: 'Structured Wellness Disciplines with year-long curriculums background',
     target: 20,
     suffix: '+',
