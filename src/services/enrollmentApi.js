@@ -1,68 +1,17 @@
 import { supabase } from '../utils/supabase';
-
-const WEB3FORMS_ACCESS_KEY = '0b448041-8c7f-4983-ace4-c567e6f3792f';
-const ADMIN_EMAIL = 'jaswanth16117@gmail.com';
+import { sendRegistrationNotification } from './notificationApi';
 
 export async function sendEnrollmentEmail(details) {
-  const formData = new FormData();
-  formData.append('access_key', WEB3FORMS_ACCESS_KEY);
-  formData.append('to_email', ADMIN_EMAIL);
-  formData.append('subject', `New Enrollment: ${details.fullName} - ${details.program}`);
-  formData.append('from_name', details.fullName);
-  formData.append('reply_to', details.email || 'no-reply@artfulcollective.in');
-
-  const messageText = `
-New Enrollment Application
-
-=====================================
-APPLICANT DETAILS
-=====================================
-Name: ${details.fullName}
-Age: ${details.age}
-Mobile: ${details.mobile}
-Email: ${details.email || 'Not provided'}
-City: ${details.city}
-
-=====================================
-PROGRAM DETAILS
-=====================================
-Program: ${details.program}
-Preferred Batch: ${details.preferredBatch}
-Experience Level: ${details.experience}
-
-=====================================
-DETAILS & DECLARATION
-=====================================
-${details.whyJoin || 'Not provided'}
-
-Submitted: ${new Date().toLocaleString()}
-  `.trim();
-
-  formData.append('message', messageText);
-
-  if (details.fileInput) {
-    formData.append('attachment', details.fileInput);
-  }
-
-  const response = await fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    body: formData,
-  });
-
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.message || 'Failed to send email');
-  }
-
-  return data;
+  return sendRegistrationNotification(details, details.fileInput || null);
 }
 
-export async function submitEnrollment(dbPayload, emailPackage) {
+export async function submitEnrollment(dbPayload, emailPackage = {}) {
   let dbSaved = false;
+  let registrationCode = '';
 
   // 1. Save atomically into registrations + health_accessibility + emergency_contacts + guardian_consents via Supabase RPC
   if (supabase) {
-    const { error } = await supabase.rpc('submit_public_registration', {
+    const { data, error } = await supabase.rpc('submit_public_registration', {
       p_registration: {
         event_id: dbPayload.event_id || null,
         fullname: dbPayload.fullname,
@@ -123,6 +72,7 @@ export async function submitEnrollment(dbPayload, emailPackage) {
       console.warn('Supabase registration RPC failed:', error.message);
     } else {
       dbSaved = true;
+      registrationCode = data?.registration_code || '';
     }
   }
 
@@ -135,7 +85,9 @@ export async function submitEnrollment(dbPayload, emailPackage) {
         body: JSON.stringify(dbPayload),
       });
       if (dbRes.ok) {
+        const resData = await dbRes.json().catch(() => ({}));
         dbSaved = true;
+        registrationCode = resData.registration_code || '';
       } else {
         console.warn('Backend registration API returned non-OK status:', dbRes.status);
       }
@@ -145,11 +97,20 @@ export async function submitEnrollment(dbPayload, emailPackage) {
   }
 
   try {
-    await sendEnrollmentEmail(emailPackage);
+    await sendRegistrationNotification(
+      {
+        ...dbPayload,
+        registration_code: registrationCode,
+        event_title: emailPackage.eventTitle || '',
+        event_date: emailPackage.eventDate || '',
+        event_venue: emailPackage.eventVenue || '',
+      },
+      emailPackage.fileInput || null
+    );
   } catch (emailErr) {
     if (!dbSaved) {
       throw emailErr;
     }
-    console.warn('Email submission failed, but registration was saved to database:', emailErr);
+    console.warn('Email notification failed, but registration was saved to database:', emailErr);
   }
 }

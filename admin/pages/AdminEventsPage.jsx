@@ -1,12 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { CHAPTERS } from '../../src/data/chapters';
 import { adminRequest, uploadEventImagesWithProgress } from '../services/adminApi';
 import ConfirmModal from '../components/ConfirmModal';
 
 const EMPTY_FORM = {
+  chapter: 'chapter-01',
+  event_type: 'upcoming',
+  parent_slug: '',
+  item_number: '',
+  display_order: '0',
   title: '',
+  short_summary: '',
   description: '',
   category: 'Workshop',
+  tag: '',
+  instructor: '',
+  schedule_label: '',
+  cohort_limit: '',
   event_date: '',
   start_time: '',
   end_time: '',
@@ -14,7 +25,8 @@ const EMPTY_FORM = {
   registration_start_date: '',
   registration_close_date: '',
   max_capacity: '',
-  status: 'Draft',
+  static_image_url: '',
+  status: 'Published',
 };
 
 const CATEGORIES = [
@@ -33,6 +45,8 @@ export default function AdminEventsPage() {
   const { notify } = useOutletContext();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedChapter, setSelectedChapter] = useState('all');
+  const [eventTypeFilter, setEventTypeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
 
@@ -53,24 +67,70 @@ export default function AdminEventsPage() {
     try {
       const params = new URLSearchParams();
       if (statusFilter) params.set('status', statusFilter);
+      if (eventTypeFilter) params.set('event_type', eventTypeFilter);
       if (search.trim()) params.set('search', search.trim());
       const data = await adminRequest(`/api/admin/events?${params.toString()}`);
       setEvents(data.events || []);
     } catch (err) {
-      notify(err.message || 'Failed to load events.', 'error');
+      notify(err.message || 'Failed to load chapter events.', 'error');
     } finally {
       setLoading(false);
     }
-  }, [notify, search, statusFilter]);
+  }, [eventTypeFilter, notify, search, statusFilter]);
 
   useEffect(() => {
-    document.title = 'Event Management — ARTful Admin';
+    document.title = 'Chapters & Events — ARTful Admin';
     loadEvents();
   }, [loadEvents]);
 
-  const openCreate = () => {
+  const eventsByChapter = useMemo(() => {
+    const grouped = {};
+    for (const ch of CHAPTERS) {
+      grouped[ch.id] = { existing: [], upcoming: [], total: 0 };
+    }
+    for (const ev of events) {
+      const bucket = grouped[ev.chapter] || grouped['chapter-03'];
+      if (ev.event_type === 'existing') {
+        bucket.existing.push(ev);
+      } else {
+        bucket.upcoming.push(ev);
+      }
+      bucket.total += 1;
+    }
+    return grouped;
+  }, [events]);
+
+  const slugTitleMap = useMemo(() => {
+    const map = {};
+    for (const ev of events) {
+      if (ev.slug) map[ev.slug] = ev.title;
+    }
+    return map;
+  }, [events]);
+
+  const targetOptionsForSelectedChapter = useMemo(() => {
+    return (eventsByChapter[form.chapter]?.existing || []).slice().sort((a, b) =>
+      (a.display_order || 0) - (b.display_order || 0)
+    );
+  }, [eventsByChapter, form.chapter]);
+
+  const visibleChapters = useMemo(() => {
+    if (selectedChapter === 'all') return CHAPTERS;
+    return CHAPTERS.filter((ch) => ch.id === selectedChapter);
+  }, [selectedChapter]);
+
+  const openCreate = (chapterId = 'chapter-01', eventType = 'upcoming', parentItem = null) => {
     setEditingEvent(null);
-    setForm(EMPTY_FORM);
+    setForm({
+      ...EMPTY_FORM,
+      chapter: chapterId,
+      event_type: eventType,
+      parent_slug: eventType === 'upcoming' ? parentItem?.slug || '' : '',
+      category: parentItem?.category || 'Workshop',
+      instructor: parentItem?.instructor || '',
+      venue: parentItem?.venue || '',
+      status: eventType === 'existing' ? 'Published' : 'Published',
+    });
     setCoverFile(null);
     setGalleryFiles([]);
     setUploadProgress(0);
@@ -81,9 +141,19 @@ export default function AdminEventsPage() {
   const openEdit = (ev) => {
     setEditingEvent(ev);
     setForm({
+      chapter: ev.chapter || 'chapter-03',
+      event_type: ev.event_type || 'upcoming',
+      parent_slug: ev.parent_slug || '',
+      item_number: ev.item_number || '',
+      display_order: ev.display_order != null ? String(ev.display_order) : '0',
       title: ev.title || '',
+      short_summary: ev.short_summary || '',
       description: ev.description || '',
       category: ev.category || 'Workshop',
+      tag: ev.tag || '',
+      instructor: ev.instructor || '',
+      schedule_label: ev.schedule_label || '',
+      cohort_limit: ev.cohort_limit || '',
       event_date: ev.event_date || '',
       start_time: ev.start_time || '',
       end_time: ev.end_time || '',
@@ -91,6 +161,7 @@ export default function AdminEventsPage() {
       registration_start_date: ev.registration_start_date || '',
       registration_close_date: ev.registration_close_date || '',
       max_capacity: ev.max_capacity != null ? String(ev.max_capacity) : '',
+      static_image_url: ev.static_image_url || '',
       status: ev.status || 'Draft',
     });
     setCoverFile(null);
@@ -104,7 +175,7 @@ export default function AdminEventsPage() {
     e.preventDefault();
     setFormError('');
     if (!form.title.trim()) {
-      setFormError('Event name is required.');
+      setFormError('Event / programme name is required.');
       return;
     }
 
@@ -132,7 +203,7 @@ export default function AdminEventsPage() {
         await uploadEventImagesWithProgress(savedEvent.id, galleryFiles, false, setUploadProgress);
       }
 
-      notify(editingEvent ? 'Event updated successfully.' : 'Event created successfully.');
+      notify(editingEvent ? 'Event details updated successfully.' : 'Event created successfully.');
       setShowEditor(false);
       loadEvents();
     } catch (err) {
@@ -149,7 +220,7 @@ export default function AdminEventsPage() {
         method: 'PATCH',
         body: { status: nextStatus },
       });
-      notify(`Event "${ev.title}" marked as ${nextStatus}.`);
+      notify(`"${ev.title}" marked as ${nextStatus}.`);
       loadEvents();
     } catch (err) {
       notify(err.message || 'Failed to update event status.', 'error');
@@ -176,7 +247,7 @@ export default function AdminEventsPage() {
     setDeleting(true);
     try {
       await adminRequest(`/api/admin/events/${deleteTarget.id}`, { method: 'DELETE' });
-      notify(`Deleted event "${deleteTarget.title}".`);
+      notify(`Deleted "${deleteTarget.title}".`);
       setDeleteTarget(null);
       loadEvents();
     } catch (err) {
@@ -187,29 +258,176 @@ export default function AdminEventsPage() {
     }
   };
 
+  const renderEventsTable = (items, typeLabel) => (
+    <div className="adm-table-wrap">
+      <table className="adm-table">
+        <thead>
+          <tr>
+            <th>{typeLabel === 'existing' ? 'Programme / Event' : 'Upcoming Event'}</th>
+            <th>Category &amp; Tag</th>
+            <th>Schedule / Date</th>
+            <th>Instructor &amp; Venue</th>
+            <th>Registrations</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((ev) => (
+            <tr key={ev.id}>
+              <td>
+                <div className="adm-event-cell">
+                  {ev.cover_image_url ? (
+                    <img src={ev.cover_image_url} alt={ev.title} className="adm-thumb" />
+                  ) : (
+                    <div className="adm-thumb adm-thumb-empty">No Image</div>
+                  )}
+                  <div>
+                    <strong>
+                      {ev.item_number ? `${ev.item_number} · ` : ''}
+                      {ev.title}
+                    </strong>
+                    {ev.event_type === 'upcoming' && ev.parent_slug && (
+                      <div className="adm-muted">
+                        Target: <strong>{slugTitleMap[ev.parent_slug] || ev.parent_slug}</strong>
+                      </div>
+                    )}
+                    {ev.short_summary && <div className="adm-muted">{ev.short_summary}</div>}
+                    <div className="adm-muted">
+                      {(ev.images || []).length} uploaded image(s)
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div>{ev.category}</div>
+                {ev.tag && <small className="adm-muted">{ev.tag}</small>}
+              </td>
+              <td>
+                <div>{ev.event_date || ev.schedule_label || 'Flexible'}</div>
+                <small className="adm-muted">
+                  {[ev.start_time, ev.end_time].filter(Boolean).join(' – ') ||
+                    (ev.event_date && ev.schedule_label ? ev.schedule_label : ev.cohort_limit || 'Schedule editable')}
+                </small>
+              </td>
+              <td>
+                <div>{ev.instructor || 'ARTful Faculty'}</div>
+                <small className="adm-muted">{ev.venue || 'Campus Studio'}</small>
+              </td>
+              <td>
+                {ev.registered_count}
+                {ev.max_capacity != null ? ` / ${ev.max_capacity}` : ''}
+              </td>
+              <td>
+                <select
+                  className="adm-input adm-input-compact"
+                  value={ev.status}
+                  onChange={(e) => handleStatusChange(ev, e.target.value)}
+                  aria-label={`Change status for ${ev.title}`}
+                >
+                  <option value="Draft">Draft</option>
+                  <option value="Published">Published</option>
+                  <option value="Unpublished">Unpublished</option>
+                  <option value="Archived">Archived</option>
+                </select>
+              </td>
+              <td>
+                <div className="adm-row-actions">
+                  {typeLabel === 'existing' && (
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-sm is-primary"
+                      onClick={() => openCreate(ev.chapter, 'upcoming', ev)}
+                      title={`Add upcoming event inside ${ev.title}`}
+                    >
+                      + Upcoming
+                    </button>
+                  )}
+                  <button type="button" className="adm-btn adm-btn-sm" onClick={() => openEdit(ev)}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn-sm is-danger"
+                    onClick={() => setDeleteTarget(ev)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <div className="adm-stack">
       <section className="adm-panel">
         <div className="adm-panel-head">
           <div>
-            <h2>Events ({events.length})</h2>
+            <h2>All Chapters &amp; Events ({events.length})</h2>
             <p className="adm-muted">
-              Published events automatically appear on the ARTful public website. Events with registrations cannot be deleted—archive them instead.
+              Manage both already existing events and upcoming events across all 4 ARTful Chapters. Published changes sync directly to the public website.
             </p>
           </div>
-          <button type="button" className="adm-btn is-primary" onClick={openCreate}>
-            + Create Event
+          <button
+            type="button"
+            className="adm-btn is-primary"
+            onClick={() =>
+              openCreate(selectedChapter === 'all' ? 'chapter-01' : selectedChapter, 'upcoming')
+            }
+          >
+            + Add Upcoming Event
           </button>
+        </div>
+
+        <div className="adm-chapter-tabs" role="tablist" aria-label="Filter by chapter">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedChapter === 'all'}
+            className={`adm-chapter-tab${selectedChapter === 'all' ? ' is-active' : ''}`}
+            onClick={() => setSelectedChapter('all')}
+          >
+            All Chapters
+            <span className="adm-chapter-tab-count">{events.length}</span>
+          </button>
+          {CHAPTERS.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedChapter === ch.id}
+              className={`adm-chapter-tab${selectedChapter === ch.id ? ' is-active' : ''}`}
+              onClick={() => setSelectedChapter(ch.id)}
+            >
+              {ch.shortLabel} · {ch.title}
+              <span className="adm-chapter-tab-count">
+                {eventsByChapter[ch.id]?.total || 0}
+              </span>
+            </button>
+          ))}
         </div>
 
         <div className="adm-filters-grid">
           <input
             type="text"
             className="adm-input"
-            placeholder="Search events by title, category, or venue..."
+            placeholder="Search across chapters by title, instructor, tag, category, or venue..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          <select
+            className="adm-input"
+            value={eventTypeFilter}
+            onChange={(e) => setEventTypeFilter(e.target.value)}
+          >
+            <option value="">Upcoming &amp; Existing Events</option>
+            <option value="upcoming">Upcoming Events Only</option>
+            <option value="existing">Already Existing Events Only</option>
+          </select>
           <select
             className="adm-input"
             value={statusFilter}
@@ -222,89 +440,92 @@ export default function AdminEventsPage() {
             <option value="Archived">Archived</option>
           </select>
         </div>
-
-        {loading ? (
-          <p className="adm-muted">Loading events...</p>
-        ) : events.length === 0 ? (
-          <div className="adm-empty-box">No events found. Create your first event above.</div>
-        ) : (
-          <div className="adm-table-wrap">
-            <table className="adm-table">
-              <thead>
-                <tr>
-                  <th>Event</th>
-                  <th>Category</th>
-                  <th>Date &amp; Time</th>
-                  <th>Venue</th>
-                  <th>Registrations</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.map((ev) => (
-                  <tr key={ev.id}>
-                    <td>
-                      <div className="adm-event-cell">
-                        {ev.cover_image_url ? (
-                          <img src={ev.cover_image_url} alt={ev.title} className="adm-thumb" />
-                        ) : (
-                          <div className="adm-thumb adm-thumb-empty">No Image</div>
-                        )}
-                        <div>
-                          <strong>{ev.title}</strong>
-                          <div className="adm-muted">{(ev.images || []).length} image(s)</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{ev.category}</td>
-                    <td>
-                      <div>{ev.event_date || 'TBD'}</div>
-                      <small className="adm-muted">
-                        {[ev.start_time, ev.end_time].filter(Boolean).join(' – ') || 'Time TBD'}
-                      </small>
-                    </td>
-                    <td>{ev.venue || 'TBD'}</td>
-                    <td>
-                      {ev.registered_count}
-                      {ev.max_capacity != null ? ` / ${ev.max_capacity}` : ''}
-                    </td>
-                    <td>
-                      <select
-                        className="adm-input adm-input-compact"
-                        value={ev.status}
-                        onChange={(e) => handleStatusChange(ev, e.target.value)}
-                        aria-label={`Change status for ${ev.title}`}
-                      >
-                        <option value="Draft">Draft</option>
-                        <option value="Published">Published</option>
-                        <option value="Unpublished">Unpublished</option>
-                        <option value="Archived">Archived</option>
-                      </select>
-                    </td>
-                    <td>
-                      <div className="adm-row-actions">
-                        <button type="button" className="adm-btn adm-btn-sm" onClick={() => openEdit(ev)}>
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="adm-btn adm-btn-sm is-danger"
-                          onClick={() => setDeleteTarget(ev)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </section>
 
-      {/* Create / Edit Event Modal */}
+      {loading ? (
+        <section className="adm-panel">
+          <p className="adm-muted">Loading chapters and events...</p>
+        </section>
+      ) : (
+        visibleChapters.map((ch) => {
+          const bucket = eventsByChapter[ch.id] || { existing: [], upcoming: [] };
+          const showUpcoming = eventTypeFilter !== 'existing';
+          const showExisting = eventTypeFilter !== 'upcoming';
+
+          return (
+            <section key={ch.id} className="adm-panel adm-chapter-card">
+              <div className="adm-panel-head">
+                <div>
+                  <span className="adm-chapter-kicker">{ch.code}</span>
+                  <h3>{ch.title}</h3>
+                  <p className="adm-muted">{ch.subtitle}</p>
+                </div>
+                <div className="adm-chapter-actions">
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn-sm is-primary"
+                    onClick={() => openCreate(ch.id, 'upcoming')}
+                  >
+                    + Add Upcoming Event
+                  </button>
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn-sm"
+                    onClick={() => openCreate(ch.id, 'existing')}
+                  >
+                    + Add Existing Event
+                  </button>
+                </div>
+              </div>
+
+              {showUpcoming && (
+                <div className="adm-chapter-subsection">
+                  <div className="adm-subsection-head">
+                    <h4 className="adm-subsection-title">
+                      <span className="adm-type-pill is-upcoming">Upcoming</span>
+                      Upcoming Events ({bucket.upcoming.length})
+                    </h4>
+                  </div>
+                  {bucket.upcoming.length === 0 ? (
+                    <div className="adm-empty-inline">
+                      <span>No upcoming events added in {ch.title} yet.</span>
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-sm"
+                        onClick={() => openCreate(ch.id, 'upcoming')}
+                      >
+                        + Add Upcoming Event to {ch.shortLabel}
+                      </button>
+                    </div>
+                  ) : (
+                    renderEventsTable(bucket.upcoming, 'upcoming')
+                  )}
+                </div>
+              )}
+
+              {showExisting && (
+                <div className="adm-chapter-subsection">
+                  <div className="adm-subsection-head">
+                    <h4 className="adm-subsection-title">
+                      <span className="adm-type-pill is-existing">Existing</span>
+                      Already Existing Events &amp; Programmes ({bucket.existing.length})
+                    </h4>
+                  </div>
+                  {bucket.existing.length === 0 ? (
+                    <div className="adm-empty-inline">
+                      <span>No existing events match the current filter in {ch.title}.</span>
+                    </div>
+                  ) : (
+                    renderEventsTable(bucket.existing, 'existing')
+                  )}
+                </div>
+              )}
+            </section>
+          );
+        })
+      )}
+
+      {/* Create / Edit Event Modal (Upcoming & Existing across all chapters) */}
       {showEditor && (
         <div
           className="adm-modal-backdrop"
@@ -316,7 +537,11 @@ export default function AdminEventsPage() {
         >
           <div className="adm-modal-card adm-modal-lg">
             <div className="adm-panel-head">
-              <h3>{editingEvent ? `Edit Event: ${editingEvent.title}` : 'Create New Event'}</h3>
+              <h3>
+                {editingEvent
+                  ? `Edit ${editingEvent.event_type === 'existing' ? 'Existing' : 'Upcoming'} Event: ${editingEvent.title}`
+                  : `Add ${form.event_type === 'existing' ? 'Existing' : 'Upcoming'} Event`}
+              </h3>
               <button type="button" className="adm-btn adm-btn-sm" onClick={() => setShowEditor(false)}>
                 Close
               </button>
@@ -325,7 +550,63 @@ export default function AdminEventsPage() {
             <form onSubmit={handleSave} className="adm-form">
               <div className="adm-form-grid">
                 <div className="adm-field">
-                  <label htmlFor="ev-title">Event Name *</label>
+                  <label htmlFor="ev-chapter">Chapter *</label>
+                  <select
+                    id="ev-chapter"
+                    value={form.chapter}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, chapter: e.target.value, parent_slug: '' }))
+                    }
+                  >
+                    {CHAPTERS.map((ch) => (
+                      <option key={ch.id} value={ch.id}>
+                        {ch.shortLabel} · {ch.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="adm-field">
+                  <label htmlFor="ev-type">Event Section *</label>
+                  <select
+                    id="ev-type"
+                    value={form.event_type}
+                    onChange={(e) => setForm((p) => ({ ...p, event_type: e.target.value }))}
+                  >
+                    <option value="upcoming">Upcoming Event</option>
+                    <option value="existing">Already Existing Event / Programme</option>
+                  </select>
+                </div>
+              </div>
+
+              {form.event_type === 'upcoming' && (
+                <div className="adm-field">
+                  <label htmlFor="ev-parent-slug">
+                    Specific Programme / Chapter Item (Upcoming Events box target)
+                  </label>
+                  <select
+                    id="ev-parent-slug"
+                    value={form.parent_slug}
+                    onChange={(e) => setForm((p) => ({ ...p, parent_slug: e.target.value }))}
+                  >
+                    <option value="">
+                      — Select programme (shows only on matching programme page) —
+                    </option>
+                    {targetOptionsForSelectedChapter.map((opt) => (
+                      <option key={opt.slug} value={opt.slug}>
+                        {opt.item_number ? `${opt.item_number} · ` : ''}
+                        {opt.title}
+                      </option>
+                    ))}
+                  </select>
+                  <small className="adm-muted">
+                    Choose the exact item (e.g., Theatre, Film Making, I Have a Dream) where this upcoming event should appear.
+                  </small>
+                </div>
+              )}
+
+              <div className="adm-form-grid-3">
+                <div className="adm-field">
+                  <label htmlFor="ev-title">Event / Programme Name *</label>
                   <input
                     id="ev-title"
                     type="text"
@@ -348,6 +629,27 @@ export default function AdminEventsPage() {
                     ))}
                   </select>
                 </div>
+                <div className="adm-field">
+                  <label htmlFor="ev-tag">Display Tag</label>
+                  <input
+                    id="ev-tag"
+                    type="text"
+                    placeholder="e.g., PERFORMANCE, FILM, CAMP"
+                    value={form.tag}
+                    onChange={(e) => setForm((p) => ({ ...p, tag: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div className="adm-field">
+                <label htmlFor="ev-summary">Short Tagline / Card Summary</label>
+                <input
+                  id="ev-summary"
+                  type="text"
+                  placeholder="Brief 1-line tagline shown on the Chapter card"
+                  value={form.short_summary}
+                  onChange={(e) => setForm((p) => ({ ...p, short_summary: e.target.value }))}
+                />
               </div>
 
               <div className="adm-field">
@@ -358,6 +660,39 @@ export default function AdminEventsPage() {
                   value={form.description}
                   onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                 />
+              </div>
+
+              <div className="adm-form-grid-3">
+                <div className="adm-field">
+                  <label htmlFor="ev-instructor">Instructor / Mentor</label>
+                  <input
+                    id="ev-instructor"
+                    type="text"
+                    placeholder="e.g., Karthik Sundar"
+                    value={form.instructor}
+                    onChange={(e) => setForm((p) => ({ ...p, instructor: e.target.value }))}
+                  />
+                </div>
+                <div className="adm-field">
+                  <label htmlFor="ev-sched">Schedule Label</label>
+                  <input
+                    id="ev-sched"
+                    type="text"
+                    placeholder="e.g., Mon, Wed, Fri"
+                    value={form.schedule_label}
+                    onChange={(e) => setForm((p) => ({ ...p, schedule_label: e.target.value }))}
+                  />
+                </div>
+                <div className="adm-field">
+                  <label htmlFor="ev-cohort">Cohort Limit Label</label>
+                  <input
+                    id="ev-cohort"
+                    type="text"
+                    placeholder="e.g., 20 participants"
+                    value={form.cohort_limit}
+                    onChange={(e) => setForm((p) => ({ ...p, cohort_limit: e.target.value }))}
+                  />
+                </div>
               </div>
 
               <div className="adm-form-grid-3">
@@ -392,9 +727,9 @@ export default function AdminEventsPage() {
                 </div>
               </div>
 
-              <div className="adm-form-grid">
+              <div className="adm-form-grid-3">
                 <div className="adm-field">
-                  <label htmlFor="ev-venue">Venue</label>
+                  <label htmlFor="ev-venue">Venue / Location</label>
                   <input
                     id="ev-venue"
                     type="text"
@@ -402,6 +737,28 @@ export default function AdminEventsPage() {
                     value={form.venue}
                     onChange={(e) => setForm((p) => ({ ...p, venue: e.target.value }))}
                   />
+                </div>
+                <div className="adm-field">
+                  <label htmlFor="ev-num">Item # / Order</label>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <input
+                      id="ev-num"
+                      type="text"
+                      placeholder="01"
+                      style={{ width: '45%' }}
+                      value={form.item_number}
+                      onChange={(e) => setForm((p) => ({ ...p, item_number: e.target.value }))}
+                    />
+                    <input
+                      id="ev-order"
+                      type="number"
+                      min="0"
+                      placeholder="Order"
+                      style={{ width: '55%' }}
+                      value={form.display_order}
+                      onChange={(e) => setForm((p) => ({ ...p, display_order: e.target.value }))}
+                    />
+                  </div>
                 </div>
                 <div className="adm-field">
                   <label htmlFor="ev-status">Status</label>
@@ -457,7 +814,7 @@ export default function AdminEventsPage() {
               <div className="adm-form-grid">
                 <div className="adm-field">
                   <label htmlFor="ev-cover">
-                    {editingEvent ? 'Replace / Set Cover Image' : 'Event Cover Image'}
+                    {editingEvent ? 'Replace / Upload Cover Image' : 'Event Cover Image'}
                   </label>
                   <input
                     id="ev-cover"
@@ -465,6 +822,9 @@ export default function AdminEventsPage() {
                     accept="image/jpeg,image/png,image/webp,image/gif"
                     onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
                   />
+                  {editingEvent?.cover_image_url && !coverFile && (
+                    <small className="adm-muted">Current cover: {editingEvent.cover_image_url}</small>
+                  )}
                 </div>
                 <div className="adm-field">
                   <label htmlFor="ev-gallery">Additional Gallery Images</label>
@@ -480,7 +840,7 @@ export default function AdminEventsPage() {
 
               {editingEvent && (editingEvent.images || []).length > 0 && (
                 <div className="adm-existing-imgs">
-                  <label>Existing Event Images</label>
+                  <label>Uploaded Storage Images</label>
                   <div className="adm-img-strip">
                     {editingEvent.images.map((img) => (
                       <div key={img.id} className="adm-img-chip">
@@ -525,7 +885,7 @@ export default function AdminEventsPage() {
         title="Delete Event"
         message={
           deleteTarget
-            ? `Delete event "${deleteTarget.title}"? If participants have already registered, deletion will be blocked to protect records.`
+            ? `Delete "${deleteTarget.title}"? If participants have already registered, deletion will be blocked to protect records.`
             : ''
         }
         confirmLabel="Delete Event"

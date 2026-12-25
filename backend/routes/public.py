@@ -1,6 +1,8 @@
 from flask import Blueprint, Response, jsonify, request
 from backend.config import Config
 from backend.db import fetch_all, fetch_one, get_conn
+from backend.mailer import send_notification_email
+from backend.seed_chapters import CHAPTERS
 from backend.storage import get_storage_backend, verify_media_proxy_token
 
 public_bp = Blueprint("public", __name__)
@@ -20,7 +22,9 @@ def list_published_events():
     events = fetch_all(
         """
         SELECT
-            e.id, e.slug, e.title, e.description, e.category,
+            e.id, e.slug, e.title, e.description, e.short_summary, e.category, e.tag,
+            e.chapter, e.event_type, e.parent_slug, e.item_number, e.instructor, e.schedule_label,
+            e.cohort_limit, e.static_image_url, e.display_order,
             e.event_date, e.start_time, e.end_time, e.venue,
             e.registration_start_date, e.registration_close_date,
             e.max_capacity, e.status, e.created_at,
@@ -30,7 +34,7 @@ def list_published_events():
             ) AS registered_count
         FROM public.events e
         WHERE e.status = 'Published'
-        ORDER BY e.event_date ASC NULLS LAST, e.created_at DESC
+        ORDER BY e.chapter ASC, e.display_order ASC, e.event_date ASC NULLS LAST, e.created_at DESC
         """
     )
 
@@ -60,40 +64,62 @@ def list_published_events():
             }
             images_by_event.setdefault(str(img["event_id"]), []).append(item)
 
-    result = []
+    upcoming_events = []
+    existing_events = []
     for ev in events:
         ev_id = str(ev["id"])
         imgs = images_by_event.get(ev_id, [])
-        cover = next((i["url"] for i in imgs if i["is_cover"]), imgs[0]["url"] if imgs else None)
-        result.append(
-            {
-                "id": ev_id,
-                "slug": ev["slug"],
-                "title": ev["title"],
-                "description": ev["description"],
-                "category": ev["category"],
-                "event_date": ev["event_date"].isoformat() if ev["event_date"] else None,
-                "start_time": ev["start_time"],
-                "end_time": ev["end_time"],
-                "venue": ev["venue"],
-                "registration_start_date": (
-                    ev["registration_start_date"].isoformat()
-                    if ev["registration_start_date"]
-                    else None
-                ),
-                "registration_close_date": (
-                    ev["registration_close_date"].isoformat()
-                    if ev["registration_close_date"]
-                    else None
-                ),
-                "max_capacity": ev["max_capacity"],
-                "registered_count": ev["registered_count"],
-                "cover_image_url": cover,
-                "images": imgs,
-            }
-        )
+        uploaded_cover = next((i["url"] for i in imgs if i["is_cover"]), imgs[0]["url"] if imgs else None)
+        cover = uploaded_cover or ev.get("static_image_url")
+        serialized = {
+            "id": ev_id,
+            "slug": ev["slug"],
+            "chapter": ev.get("chapter") or "chapter-03",
+            "event_type": ev.get("event_type") or "upcoming",
+            "parent_slug": ev.get("parent_slug"),
+            "item_number": ev.get("item_number"),
+            "display_order": ev.get("display_order") or 0,
+            "title": ev["title"],
+            "description": ev["description"],
+            "short_summary": ev.get("short_summary"),
+            "category": ev["category"],
+            "tag": ev.get("tag"),
+            "instructor": ev.get("instructor"),
+            "schedule_label": ev.get("schedule_label"),
+            "cohort_limit": ev.get("cohort_limit"),
+            "static_image_url": ev.get("static_image_url"),
+            "event_date": ev["event_date"].isoformat() if ev["event_date"] else None,
+            "start_time": ev["start_time"],
+            "end_time": ev["end_time"],
+            "venue": ev["venue"],
+            "registration_start_date": (
+                ev["registration_start_date"].isoformat()
+                if ev["registration_start_date"]
+                else None
+            ),
+            "registration_close_date": (
+                ev["registration_close_date"].isoformat()
+                if ev["registration_close_date"]
+                else None
+            ),
+            "max_capacity": ev["max_capacity"],
+            "registered_count": ev["registered_count"],
+            "cover_image_url": cover,
+            "images": imgs,
+        }
+        if serialized["event_type"] == "existing":
+            existing_events.append(serialized)
+        else:
+            upcoming_events.append(serialized)
 
-    return jsonify({"events": result})
+    return jsonify(
+        {
+            "chapters": CHAPTERS,
+            "events": upcoming_events,
+            "upcoming_events": upcoming_events,
+            "existing_events": existing_events,
+        }
+    )
 
 
 @public_bp.get("/api/storage/signed/<token>")
@@ -313,3 +339,21 @@ def submit_public_enquiry():
     )
 
     return jsonify({"success": True, "id": row["id"], "enquiry_code": row["enquiry_code"]}), 201
+
+
+@public_bp.post("/api/public/notify")
+def notify_admin_on_submission():
+    body = request.get_json(silent=True) or {}
+    form_type = (body.get("form_type") or "").strip().lower()
+    payload = body.get("payload")
+    if form_type not in {"registration", "enquiry", "subscription"}:
+        return jsonify({"error": "Invalid form_type."}), 400
+    if not isinstance(payload, dict):
+        return jsonify({"error": "payload object is required."}), 400
+
+    try:
+        result = send_notification_email(form_type, payload)
+    except Exception as exc:
+        return jsonify({"sent": False, "error": str(exc)}), 502
+
+    return jsonify(result), 200

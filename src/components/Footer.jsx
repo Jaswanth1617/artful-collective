@@ -1,15 +1,33 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { sendSubscriptionNotification } from '../services/notificationApi';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribedEmail, setSubscribedEmail] = useState('');
+  const [isSubscribing, setIsSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState('');
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribedEmail(email.trim());
-    setEmail('');
+    const trimmed = email.trim();
+    if (!trimmed) return;
+
+    setSubscribeError('');
+    setIsSubscribing(true);
+    try {
+      await sendSubscriptionNotification({
+        email: trimmed,
+        source: typeof window !== 'undefined' ? window.location.pathname : '/',
+      });
+      setSubscribedEmail(trimmed);
+      setEmail('');
+    } catch (err) {
+      console.error('Subscription notification failed:', err);
+      setSubscribeError('Unable to subscribe right now. Please try again.');
+    } finally {
+      setIsSubscribing(false);
+    }
   };
 
   return (
@@ -53,10 +71,23 @@ export default function Footer() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <button type="submit" className="btn btn-subscribe">
-              SUBSCRIBE
+            <button type="submit" className="btn btn-subscribe" disabled={isSubscribing}>
+              {isSubscribing ? 'SENDING...' : 'SUBSCRIBE'}
             </button>
           </form>
+          {subscribeError && (
+            <p
+              role="alert"
+              style={{
+                marginTop: '0.65rem',
+                fontSize: '0.85rem',
+                color: '#b42318',
+                fontWeight: 500,
+              }}
+            >
+              {subscribeError}
+            </p>
+          )}
           {subscribedEmail && (
             <p
               role="status"

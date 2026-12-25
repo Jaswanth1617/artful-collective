@@ -15,7 +15,9 @@ def get_dashboard_stats():
             (SELECT COUNT(*)::int FROM public.events) AS total_events,
             (
                 SELECT COUNT(*)::int FROM public.events
-                WHERE status IN ('Draft', 'Published') AND (event_date IS NULL OR event_date >= CURRENT_DATE)
+                WHERE event_type = 'upcoming'
+                  AND status IN ('Draft', 'Published')
+                  AND (event_date IS NULL OR event_date >= CURRENT_DATE)
             ) AS upcoming_events,
             (
                 SELECT COUNT(*)::int FROM public.events
@@ -53,14 +55,15 @@ def get_dashboard_stats():
     upcoming_event_list = fetch_all(
         """
         SELECT
-            e.id, e.title, e.category, e.event_date, e.start_time, e.venue,
+            e.id, e.title, e.category, e.chapter, e.event_date, e.start_time, e.venue,
             e.status, e.max_capacity,
             (
                 SELECT COUNT(*)::int FROM public.registrations r
                 WHERE r.event_id = e.id AND r.registration_status != 'Cancelled'
             ) AS registered_count
         FROM public.events e
-        WHERE e.status IN ('Draft', 'Published')
+        WHERE e.event_type = 'upcoming'
+          AND e.status IN ('Draft', 'Published')
           AND (e.event_date IS NULL OR e.event_date >= CURRENT_DATE)
         ORDER BY e.event_date ASC NULLS LAST, e.created_at DESC
         LIMIT 6

@@ -315,6 +315,9 @@ Digital Signature: ${form.participantSig.trim()} on ${form.sigDate}
           program: artformsVal,
           preferredBatch: durationsVal,
           experience: form.prevExperience,
+          eventTitle: linkedEvent?.title || '',
+          eventDate: linkedEvent?.event_date || '',
+          eventVenue: linkedEvent?.venue || '',
           whyJoin: compiledDetails,
           fileInput: form.photograph,
         }

@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { disciplines } from '../data/disciplines';
 import { workshops } from '../data/workshops';
 import { flagshipEvents } from '../data/events';
+import { getChapterLabel } from '../data/chapters';
 import MediaSlideshow from '../components/MediaSlideshow';
 
 export default function DetailPage({ kind }) {
   const { id } = useParams();
   const [fadedIn, setFadedIn] = useState(false);
+  const [liveExisting, setLiveExisting] = useState([]);
+  const [liveUpcoming, setLiveUpcoming] = useState([]);
 
   useEffect(() => {
     setFadedIn(false);
@@ -15,54 +18,150 @@ export default function DetailPage({ kind }) {
     return () => clearTimeout(timer);
   }, [kind, id]);
 
-  const normalizedId = id?.padStart(2, '0');
-  let item = null;
-  let backTo = '/#disciplines';
-  let backLabel = 'BACK TO DISCIPLINES';
-  let galleryTitle = 'Discipline Photos & Media';
-  let title = '';
-  let tag = '';
-  let numStr = '';
+  useEffect(() => {
+    let active = true;
+    fetch('/api/public/events')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setLiveExisting(data.existing_events || []);
+        setLiveUpcoming(
+          data.upcoming_events || (data.events || []).filter((ev) => ev.event_type === 'upcoming')
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  if (kind === 'discipline') {
-    item = disciplines.find((d) => d.id === normalizedId || d.slug === id);
-    backTo = '/#disciplines';
-    backLabel = 'BACK TO DISCIPLINES';
-    galleryTitle = 'Discipline Photos & Media';
-    if (item) {
-      title = item.name;
-      tag = item.tag;
-      numStr = item.id;
+  const normalizedId = id?.padStart(2, '0');
+  const chapterId =
+    kind === 'discipline' ? 'chapter-01' : kind === 'workshop' ? 'chapter-02' : 'chapter-03';
+
+  const resolved = useMemo(() => {
+    let baseItem = null;
+    let backTo = '/#disciplines';
+    let backLabel = 'BACK TO DISCIPLINES';
+    let baseGalleryTitle = 'Discipline Photos & Media';
+    let baseTitle = '';
+    let baseTag = '';
+    let baseNum = '';
+
+    if (kind === 'discipline') {
+      baseItem = disciplines.find((d) => d.id === normalizedId || d.slug === id);
+      backTo = '/#disciplines';
+      backLabel = 'BACK TO DISCIPLINES';
+      baseGalleryTitle = 'Discipline Photos & Media';
+      if (baseItem) {
+        baseTitle = baseItem.name;
+        baseTag = baseItem.tag;
+        baseNum = baseItem.id;
+      }
+    } else if (kind === 'workshop') {
+      baseItem = workshops.find((w) => w.id === normalizedId || w.slug === id);
+      backTo = '/#workshops';
+      backLabel = 'BACK TO PROGRAMS';
+      if (baseItem) {
+        baseTitle = baseItem.title;
+        baseTag = baseItem.detailTag;
+        baseNum = baseItem.id;
+        baseGalleryTitle = `Workshop Photos (${baseItem.media.length})`;
+      }
+    } else if (kind === 'event') {
+      baseItem = flagshipEvents.find((ev) => ev.id === normalizedId || ev.slug === id);
+      backTo = '/#flagship';
+      backLabel = 'BACK TO EVENTS';
+      if (baseItem) {
+        baseTitle = baseItem.title;
+        baseTag = baseItem.tag;
+        baseNum = baseItem.id;
+        baseGalleryTitle = `Event Photos (${baseItem.media.length})`;
+      }
     }
-  } else if (kind === 'workshop') {
-    item = workshops.find((w) => w.id === normalizedId || w.slug === id);
-    backTo = '/#workshops';
-    backLabel = 'BACK TO PROGRAMS';
-    if (item) {
-      title = item.title;
-      tag = item.detailTag;
-      numStr = item.id;
-      galleryTitle = `Workshop Photos (${item.media.length})`;
+
+    const dbMatch = liveExisting.find(
+      (ev) =>
+        ev.chapter === chapterId &&
+        ((baseItem && ev.slug === baseItem.slug) ||
+          ev.slug === id ||
+          ev.item_number === normalizedId)
+    );
+
+    if (!baseItem && !dbMatch) {
+      return { item: null, backTo, backLabel };
     }
-  } else if (kind === 'event') {
-    item = flagshipEvents.find((ev) => ev.id === normalizedId || ev.slug === id);
-    backTo = '/#flagship';
-    backLabel = 'BACK TO EVENTS';
-    if (item) {
-      title = item.title;
-      tag = item.tag;
-      numStr = item.id;
-      galleryTitle = `Event Photos (${item.media.length})`;
-    }
-  }
+
+    const uploadedMedia = (dbMatch?.images || []).map((img, i) => ({
+      type: 'image',
+      src: img.url,
+      label: img.file_name || `Uploaded Photo ${i + 1}`,
+    }));
+    const fallbackMedia = baseItem?.media || (dbMatch?.cover_image_url
+      ? [{ type: 'image', src: dbMatch.cover_image_url, label: dbMatch.title }]
+      : []);
+    const media = uploadedMedia.length > 0 ? uploadedMedia : fallbackMedia;
+
+    const title = dbMatch?.title || baseTitle;
+    const tag = dbMatch?.tag || baseTag || dbMatch?.category || 'PROGRAMME';
+    const numStr = dbMatch?.item_number || baseNum || '01';
+    const paragraphs = dbMatch?.description
+      ? [dbMatch.description, ...(baseItem?.paragraphs?.slice(1) || [])]
+      : baseItem?.paragraphs || [];
+
+    return {
+      item: {
+        ...(baseItem || {}),
+        slug: dbMatch?.slug || baseItem?.slug || id,
+        title,
+        tag,
+        numStr,
+        instructor: dbMatch?.instructor || baseItem?.instructor || 'ARTful Faculty',
+        schedule: dbMatch?.schedule_label || baseItem?.schedule || 'Schedule on request',
+        cohortLimit:
+          dbMatch?.cohort_limit ||
+          (dbMatch?.max_capacity != null ? `${dbMatch.max_capacity} participants` : null) ||
+          baseItem?.cohortLimit ||
+          'Open cohort',
+        location: dbMatch?.venue || baseItem?.location || 'ARTful Collective, Chennai',
+        paragraphs,
+        media,
+      },
+      itemSlug: dbMatch?.slug || baseItem?.slug || id,
+      title,
+      tag,
+      numStr,
+      backTo,
+      backLabel,
+      galleryTitle:
+        kind === 'workshop'
+          ? `Workshop Photos (${media.length})`
+          : kind === 'event'
+          ? `Event Photos (${media.length})`
+          : baseGalleryTitle,
+    };
+  }, [chapterId, id, kind, liveExisting, normalizedId]);
+
+  const itemUpcoming = useMemo(() => {
+    const targetSlug = (resolved.itemSlug || '').toLowerCase();
+    const targetTitle = (resolved.title || '').toLowerCase();
+    return liveUpcoming.filter((ev) => {
+      if (ev.chapter !== chapterId) return false;
+      if (ev.parent_slug) {
+        return ev.parent_slug.toLowerCase() === targetSlug;
+      }
+      // Fallback only when parent_slug wasn't explicitly set
+      return Boolean(targetTitle && ev.category && ev.category.toLowerCase() === targetTitle);
+    });
+  }, [chapterId, liveUpcoming, resolved.itemSlug, resolved.title]);
 
   useEffect(() => {
-    if (title) {
-      document.title = `${title} — Artful Collective`;
+    if (resolved.title) {
+      document.title = `${resolved.title} — Artful Collective`;
     }
-  }, [title]);
+  }, [resolved.title]);
 
-  if (!item) {
+  if (!resolved.item) {
     return (
       <section className="section workshops-section" style={{ paddingTop: '12rem', textAlign: 'center' }}>
         <div className="container">
@@ -77,6 +176,8 @@ export default function DetailPage({ kind }) {
       </section>
     );
   }
+
+  const { item, title, tag, numStr, backTo, backLabel, galleryTitle } = resolved;
 
   return (
     <section className="section workshops-section" style={{ paddingTop: '10rem' }}>
@@ -158,29 +259,112 @@ export default function DetailPage({ kind }) {
             </div>
 
             <div className="workshop-detail-actions" id="detail-actions">
-              <div
-                style={{
-                  marginTop: '2rem',
-                  border: '1px dashed rgba(15, 29, 92, 0.2)',
-                  padding: '1.5rem',
-                  borderRadius: '8px',
-                  textAlign: 'center',
-                }}
-              >
-                <h4
+              {itemUpcoming.length > 0 ? (
+                <div
                   style={{
-                    fontFamily: 'var(--font-sans)',
-                    color: 'var(--color-text-primary)',
-                    marginBottom: '0.5rem',
-                    fontWeight: 600,
+                    marginTop: '2rem',
+                    border: '1px solid rgba(15, 29, 92, 0.16)',
+                    background: 'rgba(255, 255, 255, 0.78)',
+                    padding: '1.35rem',
+                    borderRadius: '12px',
                   }}
                 >
-                  Upcoming Events
-                </h4>
-                <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', margin: 0 }}>
-                  Schedule to be announced soon. Stay tuned!
-                </p>
-              </div>
+                  <div
+                    style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      color: 'var(--color-pink)',
+                      marginBottom: '0.25rem',
+                    }}
+                  >
+                    {getChapterLabel(chapterId)} · {title}
+                  </div>
+                  <h4
+                    style={{
+                      fontFamily: 'var(--font-sans)',
+                      color: 'var(--color-text-primary)',
+                      marginBottom: '0.9rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Upcoming Events
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {itemUpcoming.map((ev) => (
+                      <div
+                        key={ev.id}
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: '0.75rem',
+                          padding: '0.85rem 1rem',
+                          borderRadius: '10px',
+                          background: '#ffffff',
+                          border: '1px solid rgba(15, 29, 92, 0.1)',
+                        }}
+                      >
+                        <div style={{ flex: '1 1 220px' }}>
+                          <strong style={{ color: 'var(--color-text-primary)' }}>{ev.title}</strong>
+                          <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+                            {[
+                              ev.event_date,
+                              [ev.start_time, ev.end_time].filter(Boolean).join(' – '),
+                              ev.venue,
+                              ev.max_capacity != null
+                                ? `${Math.max(0, ev.max_capacity - (ev.registered_count || 0))} seats left`
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ') || 'Schedule announced'}
+                          </div>
+                          {ev.description && (
+                            <p
+                              style={{
+                                margin: '0.35rem 0 0',
+                                fontSize: '0.85rem',
+                                color: 'var(--color-text-muted)',
+                              }}
+                            >
+                              {ev.description}
+                            </p>
+                          )}
+                        </div>
+                        <Link to={`/enroll?event=${ev.id}`} className="btn btn-primary">
+                          Register &rarr;
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    marginTop: '2rem',
+                    border: '1px dashed rgba(15, 29, 92, 0.2)',
+                    padding: '1.5rem',
+                    borderRadius: '8px',
+                    textAlign: 'center',
+                  }}
+                >
+                  <h4
+                    style={{
+                      fontFamily: 'var(--font-sans)',
+                      color: 'var(--color-text-primary)',
+                      marginBottom: '0.5rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Upcoming Events
+                  </h4>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', margin: 0 }}>
+                    Schedule to be announced soon. Stay tuned!
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -5,7 +5,7 @@ import { useAdminAuth } from '../context/AdminAuthContext';
 const PAGE_TITLES = {
   '/admin': 'Dashboard Overview',
   '/admin/participants': 'Participant Management',
-  '/admin/events': 'Event Management',
+  '/admin/events': 'Chapters & Events Management',
   '/admin/images': 'Event Image Management',
   '/admin/enquiries': 'Enquiry Management',
   '/admin/accounts': 'Administrator Accounts',
@@ -40,7 +40,7 @@ export default function AdminLayout() {
   const navItems = [
     { to: '/admin', label: 'Dashboard', end: true },
     { to: '/admin/participants', label: 'Participants' },
-    { to: '/admin/events', label: 'Events' },
+    { to: '/admin/events', label: 'Chapters & Events' },
     { to: '/admin/images', label: 'Event Images' },
     { to: '/admin/enquiries', label: 'Enquiries' },
     ...(isSuperAdmin ? [{ to: '/admin/accounts', label: 'Admin Management' }] : []),

@@ -89,11 +89,38 @@ CREATE TABLE IF NOT EXISTS public.events (
   max_capacity INTEGER CHECK (max_capacity IS NULL OR max_capacity >= 0),
   cover_image_id UUID,
   cover_storage_path TEXT,
+  chapter TEXT NOT NULL DEFAULT 'chapter-03' CHECK (chapter IN ('chapter-01', 'chapter-02', 'chapter-03', 'chapter-04')),
+  event_type TEXT NOT NULL DEFAULT 'upcoming' CHECK (event_type IN ('existing', 'upcoming')),
+  parent_slug TEXT,
+  item_number TEXT,
+  instructor TEXT,
+  schedule_label TEXT,
+  cohort_limit TEXT,
+  tag TEXT,
+  short_summary TEXT,
+  static_image_url TEXT,
+  display_order INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'Draft' CHECK (status IN ('Draft', 'Published', 'Unpublished', 'Archived')),
   created_by UUID REFERENCES public.admins(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.events
+  ADD COLUMN IF NOT EXISTS chapter TEXT NOT NULL DEFAULT 'chapter-03',
+  ADD COLUMN IF NOT EXISTS event_type TEXT NOT NULL DEFAULT 'upcoming',
+  ADD COLUMN IF NOT EXISTS parent_slug TEXT,
+  ADD COLUMN IF NOT EXISTS item_number TEXT,
+  ADD COLUMN IF NOT EXISTS instructor TEXT,
+  ADD COLUMN IF NOT EXISTS schedule_label TEXT,
+  ADD COLUMN IF NOT EXISTS cohort_limit TEXT,
+  ADD COLUMN IF NOT EXISTS tag TEXT,
+  ADD COLUMN IF NOT EXISTS short_summary TEXT,
+  ADD COLUMN IF NOT EXISTS static_image_url TEXT,
+  ADD COLUMN IF NOT EXISTS display_order INTEGER NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS idx_events_chapter_type_order
+  ON public.events (chapter, event_type, display_order);
 
 -- 4. Event Images Table (metadata only; binaries stored in Supabase Storage / R2)
 CREATE TABLE IF NOT EXISTS public.event_images (

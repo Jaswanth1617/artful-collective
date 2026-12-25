@@ -1,4 +1,5 @@
 import { supabase } from '../utils/supabase';
+import { sendEnquiryNotification } from './notificationApi';
 
 export async function submitContactEnquiry(payload) {
   const row = {
@@ -14,24 +15,52 @@ export async function submitContactEnquiry(payload) {
     status: 'New',
   };
 
+  let dbSaved = false;
+  let source = 'email';
+  let enquiryCode = '';
+
   if (supabase) {
     const { error } = await supabase.from('enquiries').insert([row]);
     if (!error) {
-      return { saved: true, source: 'supabase' };
+      dbSaved = true;
+      source = 'supabase';
+    } else {
+      console.warn('Supabase enquiry insert failed, falling back to Flask API:', error.message);
     }
-    console.warn('Supabase enquiry insert failed, falling back to Flask API:', error.message);
   }
 
-  const res = await fetch('/api/public/enquiries', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(row),
-  });
+  if (!dbSaved) {
+    try {
+      const res = await fetch('/api/public/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(row),
+      });
 
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || 'Failed to submit contact enquiry');
+      if (res.ok) {
+        const resData = await res.json().catch(() => ({}));
+        dbSaved = true;
+        source = 'api';
+        enquiryCode = resData.enquiry_code || '';
+      } else {
+        console.warn('Backend enquiry API returned non-OK status:', res.status);
+      }
+    } catch (err) {
+      console.warn('Backend enquiry API unreachable:', err);
+    }
   }
 
-  return { saved: true, source: 'api' };
+  try {
+    await sendEnquiryNotification({
+      ...row,
+      enquiry_code: enquiryCode,
+    });
+  } catch (emailErr) {
+    if (!dbSaved) {
+      throw emailErr;
+    }
+    console.warn('Enquiry email notification failed, but enquiry was saved to database:', emailErr);
+  }
+
+  return { saved: true, source, enquiry_code: enquiryCode };
 }

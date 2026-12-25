@@ -3,11 +3,14 @@ import uuid
 from flask import Blueprint, g, jsonify, request
 from backend.auth import log_admin_action, require_admin
 from backend.db import execute, fetch_all, fetch_one
+from backend.seed_chapters import CHAPTERS
 from backend.storage import get_storage_backend
 
 events_bp = Blueprint("admin_events", __name__, url_prefix="/api/admin/events")
 
 VALID_EVENT_STATUSES = {"Draft", "Published", "Unpublished", "Archived"}
+VALID_CHAPTERS = {c["id"] for c in CHAPTERS}
+VALID_EVENT_TYPES = {"existing", "upcoming"}
 
 
 def _slugify(title: str) -> str:
@@ -17,13 +20,25 @@ def _slugify(title: str) -> str:
 
 def _serialize_event(ev: dict, images: list = None) -> dict:
     imgs = images or []
-    cover_url = next((i["url"] for i in imgs if i["is_cover"]), imgs[0]["url"] if imgs else None)
+    uploaded_cover = next((i["url"] for i in imgs if i["is_cover"]), imgs[0]["url"] if imgs else None)
+    cover_url = uploaded_cover or ev.get("static_image_url")
     return {
         "id": str(ev["id"]),
         "slug": ev["slug"],
+        "chapter": ev.get("chapter") or "chapter-03",
+        "event_type": ev.get("event_type") or "upcoming",
+        "parent_slug": ev.get("parent_slug"),
+        "item_number": ev.get("item_number"),
+        "display_order": ev.get("display_order") or 0,
         "title": ev["title"],
         "description": ev["description"],
+        "short_summary": ev.get("short_summary"),
         "category": ev["category"],
+        "tag": ev.get("tag"),
+        "instructor": ev.get("instructor"),
+        "schedule_label": ev.get("schedule_label"),
+        "cohort_limit": ev.get("cohort_limit"),
+        "static_image_url": ev.get("static_image_url"),
         "event_date": ev["event_date"].isoformat() if ev.get("event_date") else None,
         "start_time": ev.get("start_time"),
         "end_time": ev.get("end_time"),
@@ -53,6 +68,8 @@ def _serialize_event(ev: dict, images: list = None) -> dict:
 @require_admin
 def list_events():
     status = (request.args.get("status") or "").strip()
+    chapter = (request.args.get("chapter") or "").strip()
+    event_type = (request.args.get("event_type") or "").strip()
     search = (request.args.get("search") or "").strip()
 
     clauses = ["1=1"]
@@ -60,10 +77,18 @@ def list_events():
     if status:
         clauses.append("e.status = %s")
         params.append(status)
+    if chapter and chapter in VALID_CHAPTERS:
+        clauses.append("e.chapter = %s")
+        params.append(chapter)
+    if event_type and event_type in VALID_EVENT_TYPES:
+        clauses.append("e.event_type = %s")
+        params.append(event_type)
     if search:
         like = f"%{search}%"
-        clauses.append("(e.title ILIKE %s OR e.category ILIKE %s OR e.venue ILIKE %s)")
-        params.extend([like, like, like])
+        clauses.append(
+            "(e.title ILIKE %s OR e.category ILIKE %s OR COALESCE(e.venue, '') ILIKE %s OR COALESCE(e.instructor, '') ILIKE %s OR COALESCE(e.tag, '') ILIKE %s)"
+        )
+        params.extend([like, like, like, like, like])
 
     rows = fetch_all(
         f"""
@@ -75,7 +100,7 @@ def list_events():
             ) AS registered_count
         FROM public.events e
         WHERE {" AND ".join(clauses)}
-        ORDER BY e.event_date DESC NULLS LAST, e.created_at DESC
+        ORDER BY e.chapter ASC, e.event_type DESC, e.display_order ASC, e.event_date DESC NULLS LAST, e.created_at DESC
         """,
         params,
     )
@@ -116,9 +141,10 @@ def list_events():
 
     return jsonify(
         {
+            "chapters": CHAPTERS,
             "events": [
                 _serialize_event(ev, images_by_event.get(str(ev["id"]), [])) for ev in rows
-            ]
+            ],
         }
     )
 
@@ -128,11 +154,17 @@ def _validate_event_payload(body: dict):
     description = (body.get("description") or "").strip()
     category = (body.get("category") or "Workshop").strip()
     status = (body.get("status") or "Draft").strip()
+    chapter = (body.get("chapter") or "chapter-03").strip()
+    event_type = (body.get("event_type") or "upcoming").strip()
 
     if not title:
         raise ValueError("Event name is required.")
     if status not in VALID_EVENT_STATUSES:
         raise ValueError("Invalid event status.")
+    if chapter not in VALID_CHAPTERS:
+        raise ValueError("Invalid chapter selection.")
+    if event_type not in VALID_EVENT_TYPES:
+        raise ValueError("Invalid event type (must be 'existing' or 'upcoming').")
 
     max_capacity = body.get("max_capacity")
     if max_capacity in ("", None):
@@ -145,6 +177,12 @@ def _validate_event_payload(body: dict):
         except (TypeError, ValueError) as exc:
             raise ValueError("Maximum participant capacity must be a non-negative integer.") from exc
 
+    display_order_raw = body.get("display_order")
+    try:
+        display_order = int(display_order_raw) if display_order_raw not in ("", None) else 0
+    except (TypeError, ValueError):
+        display_order = 0
+
     reg_start = body.get("registration_start_date") or None
     reg_close = body.get("registration_close_date") or None
     if reg_start and reg_close and reg_close < reg_start:
@@ -153,7 +191,18 @@ def _validate_event_payload(body: dict):
     return {
         "title": title,
         "description": description,
+        "short_summary": (body.get("short_summary") or "").strip() or None,
         "category": category,
+        "tag": (body.get("tag") or "").strip() or None,
+        "chapter": chapter,
+        "event_type": event_type,
+        "parent_slug": (body.get("parent_slug") or "").strip() or None,
+        "item_number": (body.get("item_number") or "").strip() or None,
+        "instructor": (body.get("instructor") or "").strip() or None,
+        "schedule_label": (body.get("schedule_label") or "").strip() or None,
+        "cohort_limit": (body.get("cohort_limit") or "").strip() or None,
+        "static_image_url": (body.get("static_image_url") or "").strip() or None,
+        "display_order": display_order,
         "event_date": body.get("event_date") or None,
         "start_time": (body.get("start_time") or "").strip() or None,
         "end_time": (body.get("end_time") or "").strip() or None,
@@ -178,18 +227,39 @@ def create_event():
     created = fetch_one(
         """
         INSERT INTO public.events (
-            slug, title, description, category, event_date, start_time, end_time,
-            venue, registration_start_date, registration_close_date, max_capacity,
+            slug, title, description, short_summary, category, tag,
+            chapter, event_type, parent_slug, item_number, instructor, schedule_label,
+            cohort_limit, static_image_url, display_order,
+            event_date, start_time, end_time, venue,
+            registration_start_date, registration_close_date, max_capacity,
             status, created_by
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (
+            %s, %s, %s, %s, %s, %s,
+            %s, %s, %s, %s, %s, %s,
+            %s, %s, %s,
+            %s, %s, %s, %s,
+            %s, %s, %s,
+            %s, %s
+        )
         RETURNING *
         """,
         (
             slug,
             data["title"],
             data["description"],
+            data["short_summary"],
             data["category"],
+            data["tag"],
+            data["chapter"],
+            data["event_type"],
+            data["parent_slug"],
+            data["item_number"],
+            data["instructor"],
+            data["schedule_label"],
+            data["cohort_limit"],
+            data["static_image_url"],
+            data["display_order"],
             data["event_date"],
             data["start_time"],
             data["end_time"],
@@ -206,7 +276,12 @@ def create_event():
         action="CREATE_EVENT",
         entity_type="event",
         entity_id=str(created["id"]),
-        details={"title": created["title"], "status": created["status"]},
+        details={
+            "title": created["title"],
+            "chapter": created["chapter"],
+            "event_type": created["event_type"],
+            "status": created["status"],
+        },
     )
     return jsonify({"event": _serialize_event(created)}), 201
 
@@ -229,7 +304,18 @@ def update_event(event_id: str):
         UPDATE public.events
         SET title = %s,
             description = %s,
+            short_summary = %s,
             category = %s,
+            tag = %s,
+            chapter = %s,
+            event_type = %s,
+            parent_slug = %s,
+            item_number = %s,
+            instructor = %s,
+            schedule_label = %s,
+            cohort_limit = %s,
+            static_image_url = COALESCE(%s, static_image_url),
+            display_order = %s,
             event_date = %s,
             start_time = %s,
             end_time = %s,
@@ -244,7 +330,18 @@ def update_event(event_id: str):
         (
             data["title"],
             data["description"],
+            data["short_summary"],
             data["category"],
+            data["tag"],
+            data["chapter"],
+            data["event_type"],
+            data["parent_slug"],
+            data["item_number"],
+            data["instructor"],
+            data["schedule_label"],
+            data["cohort_limit"],
+            data["static_image_url"],
+            data["display_order"],
             data["event_date"],
             data["start_time"],
             data["end_time"],
@@ -261,7 +358,12 @@ def update_event(event_id: str):
         action="UPDATE_EVENT",
         entity_type="event",
         entity_id=str(event_id),
-        details={"title": updated["title"], "status": updated["status"]},
+        details={
+            "title": updated["title"],
+            "chapter": updated["chapter"],
+            "event_type": updated["event_type"],
+            "status": updated["status"],
+        },
     )
     return jsonify({"event": _serialize_event(updated)})
 

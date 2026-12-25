@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { heroArches, homeDisciplines } from '../data/disciplines';
 import { workshops } from '../data/workshops';
@@ -41,14 +41,21 @@ function ImpactMarqueeGroup({ hidden = false }) {
 }
 
 export default function HomePage() {
-  const [publishedEvents, setPublishedEvents] = useState([]);
+  const [existingChapterEvents, setExistingChapterEvents] = useState([]);
+  const [upcomingChapterEvents, setUpcomingChapterEvents] = useState([]);
+  const [loadedFromApi, setLoadedFromApi] = useState(false);
 
   useEffect(() => {
     let active = true;
     fetch('/api/public/events')
-      .then((res) => (res.ok ? res.json() : { events: [] }))
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active) setPublishedEvents(data.events || []);
+        if (!active || !data) return;
+        setExistingChapterEvents(data.existing_events || []);
+        setUpcomingChapterEvents(
+          data.upcoming_events || (data.events || []).filter((ev) => ev.event_type === 'upcoming')
+        );
+        setLoadedFromApi(true);
       })
       .catch(() => {});
     return () => {
@@ -56,7 +63,89 @@ export default function HomePage() {
     };
   }, []);
 
-  useRevealObserver(`home-${publishedEvents.length}`);
+  const displayedDisciplines = useMemo(() => {
+    if (!loadedFromApi || existingChapterEvents.length === 0) return homeDisciplines;
+    const ch1 = existingChapterEvents.filter(
+      (ev) => ev.chapter === 'chapter-01' && ev.slug !== 'therukoothu'
+    );
+    if (ch1.length === 0) return homeDisciplines;
+    const staticBySlug = Object.fromEntries(homeDisciplines.map((d) => [d.slug, d]));
+    return ch1.map((ev, idx) => {
+      const base = staticBySlug[ev.slug] || {};
+      const lines = ev.short_summary
+        ? ev.short_summary.split('\n').filter(Boolean)
+        : base.taglineLines || [ev.schedule_label || ev.venue || 'Practice'];
+      return {
+        id: base.id || ev.slug,
+        num: base.num || idx + 1,
+        slug: ev.slug,
+        name: ev.title,
+        themeClass: base.themeClass || 'theme-indigo',
+        cardImage: ev.cover_image_url || base.cardImage || '/theatre1.JPG',
+        taglineLines: lines,
+      };
+    });
+  }, [existingChapterEvents, loadedFromApi]);
+
+  const displayedWorkshops = useMemo(() => {
+    if (!loadedFromApi || existingChapterEvents.length === 0) return workshops;
+    const ch2 = existingChapterEvents.filter((ev) => ev.chapter === 'chapter-02');
+    if (ch2.length === 0) return workshops;
+    const staticBySlug = Object.fromEntries(workshops.map((w) => [w.slug, w]));
+    return ch2.map((ev, idx) => {
+      const base = staticBySlug[ev.slug] || {};
+      return {
+        id: ev.item_number || base.id || String(idx + 1).padStart(2, '0'),
+        num: base.num || idx + 1,
+        slug: ev.slug,
+        title: ev.title,
+        cardTag: ev.tag || base.cardTag || ev.category || 'WORKSHOP',
+        cardSchedule: ev.short_summary || base.cardSchedule || ev.schedule_label || 'Weekend / Evening',
+      };
+    });
+  }, [existingChapterEvents, loadedFromApi]);
+
+  const displayedFlagshipEvents = useMemo(() => {
+    if (!loadedFromApi || existingChapterEvents.length === 0) return flagshipEvents;
+    const ch3 = existingChapterEvents.filter((ev) => ev.chapter === 'chapter-03');
+    if (ch3.length === 0) return flagshipEvents;
+    const staticBySlug = Object.fromEntries(flagshipEvents.map((f) => [f.slug, f]));
+    return ch3.map((ev, idx) => {
+      const base = staticBySlug[ev.slug] || {};
+      return {
+        id: base.id || ev.slug,
+        num: base.num || idx + 1,
+        slug: ev.slug,
+        title: ev.title,
+        tag: ev.tag || base.tag || ev.category || 'EVENT',
+        tagVariant: base.tagVariant || 'amber',
+        cardDesc: ev.short_summary || base.cardDesc || ev.description || '',
+        cardImage: ev.cover_image_url || base.cardImage || '/I have a dream/IMG_8019.JPG',
+        cardObjectPosition: base.cardObjectPosition || 'center center',
+      };
+    });
+  }, [existingChapterEvents, loadedFromApi]);
+
+  const displayedPathways = useMemo(() => {
+    if (!loadedFromApi || existingChapterEvents.length === 0) return pathways;
+    const ch4 = existingChapterEvents.filter((ev) => ev.chapter === 'chapter-04');
+    if (ch4.length === 0) return pathways;
+    const staticBySlug = Object.fromEntries(
+      pathways.map((p) => [`pathway-${p.title.toLowerCase()}`, p])
+    );
+    return ch4.map((ev) => {
+      const base = staticBySlug[ev.slug] || {};
+      return {
+        slug: ev.slug,
+        title: ev.title,
+        age: ev.tag || ev.schedule_label || base.age || '',
+        desc: ev.description || base.desc || '',
+        goals: ev.short_summary || base.goals || '',
+      };
+    });
+  }, [existingChapterEvents, loadedFromApi]);
+
+  useRevealObserver(`home-${existingChapterEvents.length}`);
 
   return (
     <>
@@ -165,9 +254,9 @@ export default function HomePage() {
           </div>
 
           <div className="disciplines-grid">
-            {homeDisciplines.map((d) => (
+            {displayedDisciplines.map((d) => (
               <Link
-                key={d.id}
+                key={d.slug || d.id}
                 to={`/discipline/${d.id}`}
                 className={`discipline-card ${d.themeClass} reveal-item`}
                 id={`discipline-${d.num}`}
@@ -233,10 +322,10 @@ export default function HomePage() {
             </div>
 
             <div className="workshops-grid">
-              {workshops.map((w) => (
+              {displayedWorkshops.map((w) => (
                 <Link
-                  key={w.id}
-                  to={`/workshop/${w.id}`}
+                  key={w.slug || w.id}
+                  to={`/workshop/${w.slug || w.id}`}
                   className="workshop-card reveal-item"
                   data-workshop-id={w.num}
                 >
@@ -313,9 +402,9 @@ export default function HomePage() {
           </div>
 
           <div className="flagship-grid">
-            {flagshipEvents.map((ev) => (
+            {displayedFlagshipEvents.map((ev) => (
               <Link
-                key={ev.id}
+                key={ev.slug || ev.id}
                 to={`/event/${ev.id}`}
                 className="flagship-card reveal-item"
                 data-event-id={ev.num}
@@ -351,61 +440,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Published Upcoming Events from Admin Portal */}
-      {publishedEvents.length > 0 && (
-        <section className="section published-events-section" id="upcoming-events">
-          <div className="container grid-2-columns">
-            <div className="sticky-column-left">
-              <span className="section-tag reveal-item">UPCOMING EVENTS</span>
-              <h2 className="section-title reveal-item">
-                Live cohorts &amp;
-                <br />
-                <span className="italic-serif">schedules.</span>
-              </h2>
-              <p className="section-desc reveal-item">
-                Open programmes, performances, and workshops currently published for registration.
-              </p>
-            </div>
-
-            <div className="published-events-grid">
-              {publishedEvents.map((ev) => (
-                <article key={ev.id} className="published-event-card reveal-item revealed">
-                  {ev.cover_image_url && (
-                    <div className="published-event-media">
-                      <img src={ev.cover_image_url} alt={ev.title} loading="lazy" />
-                    </div>
-                  )}
-                  <div className="published-event-body">
-                    <div className="published-event-meta-top">
-                      <span>{ev.category}</span>
-                      {ev.event_date && <span>{ev.event_date}</span>}
-                    </div>
-                    <h3 className="published-event-title">{ev.title}</h3>
-                    <div className="published-event-details">
-                      {[
-                        [ev.start_time, ev.end_time].filter(Boolean).join(' – '),
-                        ev.venue,
-                        ev.max_capacity != null
-                          ? `${Math.max(0, ev.max_capacity - (ev.registered_count || 0))} seats left`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </div>
-                    {ev.description && <p className="published-event-desc">{ev.description}</p>}
-                    <div style={{ marginTop: '0.5rem' }}>
-                      <Link to={`/enroll?event=${ev.id}`} className="btn btn-primary">
-                        REGISTER &rarr;
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Section 4: Learning Pathways */}
       <section className="section pathways-section" id="pathways">
         <div className="container grid-2-columns">
@@ -423,17 +457,68 @@ export default function HomePage() {
           </div>
 
           <div className="pathways-grid">
-            {pathways.map((p) => (
-              <div key={p.title} className="pathway-card reveal-item">
-                <div className="pathway-header">
-                  <h3 className="pathway-title">{p.title}</h3>
-                  <span className="pathway-age">{p.age}</span>
+            {displayedPathways.map((p) => {
+              const pathwaySlug = p.slug || `pathway-${p.title.toLowerCase()}`;
+              const pathwayUpcoming = upcomingChapterEvents.filter(
+                (ev) => ev.chapter === 'chapter-04' && ev.parent_slug === pathwaySlug
+              );
+              return (
+                <div key={p.title} className="pathway-card reveal-item">
+                  <div className="pathway-header">
+                    <h3 className="pathway-title">{p.title}</h3>
+                    <span className="pathway-age">{p.age}</span>
+                  </div>
+                  <div className="pathway-line" />
+                  <p className="pathway-desc">{p.desc}</p>
+                  {p.goals && <p className="pathway-goals">{p.goals}</p>}
+                  {pathwayUpcoming.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: '1rem',
+                        paddingTop: '0.85rem',
+                        borderTop: '1px dashed rgba(15, 29, 92, 0.16)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.08em',
+                          textTransform: 'uppercase',
+                          color: 'var(--color-pink)',
+                          marginBottom: '0.45rem',
+                        }}
+                      >
+                        Upcoming Events
+                      </div>
+                      {pathwayUpcoming.map((ev) => (
+                        <div
+                          key={ev.id}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            marginTop: '0.35rem',
+                          }}
+                        >
+                          <span style={{ fontSize: '0.88rem', fontWeight: 500 }}>
+                            {ev.title}
+                            {ev.event_date ? ` · ${ev.event_date}` : ''}
+                          </span>
+                          <Link
+                            to={`/enroll?event=${ev.id}`}
+                            style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--color-teal)' }}
+                          >
+                            Register &rarr;
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div className="pathway-line" />
-                <p className="pathway-desc">{p.desc}</p>
-                {p.goals && <p className="pathway-goals">{p.goals}</p>}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
