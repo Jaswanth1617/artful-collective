@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import {
   accessibilityOptions,
   artformOptions,
-  cityOptions,
   consentDeclarations,
   durationOptions,
   eduCategoryOptions,
@@ -12,7 +11,6 @@ import {
   interestOptions,
   languageOptions,
   referralOptions,
-  stateOptions,
 } from '../data/enrollOptions';
 import { CustomMultiSelect, CustomSingleSelect } from '../components/CustomSelect';
 import { submitEnrollment } from '../services/enrollmentApi';
@@ -29,9 +27,7 @@ const initialForm = {
   email: '',
   address: '',
   city: '',
-  cityOther: '',
   state: '',
-  stateOther: '',
   pincode: '',
   eduCategory: '',
   educationWork: '',
@@ -180,10 +176,8 @@ export default function EnrollPage() {
     if (!form.mobile.trim()) nextErrors.mobile = true;
     if (!form.email.trim() || !form.email.includes('@')) nextErrors.email = true;
     if (!form.address.trim()) nextErrors.address = true;
-    if (!form.city) nextErrors.city = true;
-    if (form.city === 'Other' && !form.cityOther.trim()) nextErrors.cityOther = true;
-    if (!form.state) nextErrors.state = true;
-    if (form.state === 'Other' && !form.stateOther.trim()) nextErrors.stateOther = true;
+    if (!form.city.trim()) nextErrors.city = true;
+    if (!form.state.trim()) nextErrors.state = true;
     if (!form.pincode.trim()) nextErrors.pincode = true;
     if (!form.eduCategory) nextErrors.eduCategory = true;
     if (form.eduCategory && !form.educationWork.trim()) nextErrors.educationWork = true;
@@ -210,8 +204,8 @@ export default function EnrollPage() {
 
     setIsSubmitting(true);
 
-    const cityVal = form.city === 'Other' ? `Other: ${form.cityOther.trim()}` : form.city;
-    const stateVal = form.state === 'Other' ? `Other: ${form.stateOther.trim()}` : form.state;
+    const cityVal = form.city.trim();
+    const stateVal = form.state.trim();
     const genderVal =
       form.gender === 'Self-describe' ? `Self-describe: ${form.genderOther.trim()}` : form.gender;
     const artformsVal = formatMultiList(form.artforms, form.artformsOther, '');
@@ -374,7 +368,7 @@ Digital Signature: ${form.participantSig.trim()} on ${form.sigDate}
               }}
             >
               <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--color-pink)' }}>
-                REGISTERING FOR EVENT
+                {linkedEvent.event_type === 'upcoming' ? 'UPCOMING EVENT · REGISTERING' : 'REGISTERING FOR EVENT'}
               </div>
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 600 }}>
                 {linkedEvent.title}
@@ -605,33 +599,37 @@ Digital Signature: ${form.participantSig.trim()} on ${form.sigDate}
                   </div>
 
                   <div className="form-row-3">
-                    <CustomSingleSelect
-                      id="group-city"
-                      label="City *"
-                      placeholder="Select City *"
-                      options={cityOptions}
-                      value={form.city}
-                      onChange={(val) => {
-                        setField('city', val);
-                        if (val !== 'Other') setField('cityOther', '');
-                      }}
-                      hasError={errors.city}
-                      errorMessage="Please select your city."
-                    />
+                    <div className={`form-group${errors.city ? ' has-error' : ''}`}>
+                      <input
+                        type="text"
+                        id="city"
+                        className="form-input"
+                        placeholder=" "
+                        required
+                        value={form.city}
+                        onChange={(e) => setField('city', e.target.value)}
+                      />
+                      <label htmlFor="city" className="form-label">
+                        City *
+                      </label>
+                      <span className="error-msg">Please enter your city.</span>
+                    </div>
 
-                    <CustomSingleSelect
-                      id="group-state"
-                      label="State *"
-                      placeholder="Select State *"
-                      options={stateOptions}
-                      value={form.state}
-                      onChange={(val) => {
-                        setField('state', val);
-                        if (val !== 'Other') setField('stateOther', '');
-                      }}
-                      hasError={errors.state}
-                      errorMessage="Please select your state."
-                    />
+                    <div className={`form-group${errors.state ? ' has-error' : ''}`}>
+                      <input
+                        type="text"
+                        id="state"
+                        className="form-input"
+                        placeholder=" "
+                        required
+                        value={form.state}
+                        onChange={(e) => setField('state', e.target.value)}
+                      />
+                      <label htmlFor="state" className="form-label">
+                        State *
+                      </label>
+                      <span className="error-msg">Please enter your state.</span>
+                    </div>
 
                     <div className={`form-group${errors.pincode ? ' has-error' : ''}`}>
                       <input
@@ -649,43 +647,6 @@ Digital Signature: ${form.participantSig.trim()} on ${form.sigDate}
                       <span className="error-msg">Please enter your PIN code.</span>
                     </div>
                   </div>
-
-                  {(form.city === 'Other' || form.state === 'Other') && (
-                    <div className="form-row-2">
-                      {form.city === 'Other' && (
-                        <div className={`form-group${errors.cityOther ? ' has-error' : ''}`} id="city-other-group">
-                          <input
-                            type="text"
-                            id="city-other"
-                            className="form-input"
-                            placeholder=" "
-                            value={form.cityOther}
-                            onChange={(e) => setField('cityOther', e.target.value)}
-                          />
-                          <label htmlFor="city-other" className="form-label">
-                            Specify City *
-                          </label>
-                          <span className="error-msg">Please specify your city.</span>
-                        </div>
-                      )}
-                      {form.state === 'Other' && (
-                        <div className={`form-group${errors.stateOther ? ' has-error' : ''}`} id="state-other-group">
-                          <input
-                            type="text"
-                            id="state-other"
-                            className="form-input"
-                            placeholder=" "
-                            value={form.stateOther}
-                            onChange={(e) => setField('stateOther', e.target.value)}
-                          />
-                          <label htmlFor="state-other" className="form-label">
-                            Specify State *
-                          </label>
-                          <span className="error-msg">Please specify your state.</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
 
                   {/* Educational / Professional Details */}
                   <div className="form-section-title">Educational / Professional Details</div>

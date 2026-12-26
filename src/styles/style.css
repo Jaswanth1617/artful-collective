@@ -1,4 +1,4 @@
-﻿/* 
+/* 
   Artful Collective - Main Stylesheet
   Aesthetics: Premium, warm cream background, deep navy elements, elegant serif headings, smooth transitions, floating background decorations.
 */
@@ -2502,6 +2502,9 @@ img {
   z-index: 100;
   max-height: 280px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   
   /* Initial hidden state for slide-down fade-in animation */
   opacity: 0;
@@ -5397,4 +5400,114 @@ footer {
 .no-results-msg p {
   color: var(--color-text-muted);
 }
+
+.upcoming-event-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(232, 93, 117, 0.14);
+  color: #b4233f;
+  border: 1px solid rgba(232, 93, 117, 0.3);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.chapter-upcoming-callout {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(15, 29, 92, 0.14);
+  box-shadow: var(--glass-shadow);
+  text-align: left;
+}
+
+.disciplines-header .chapter-upcoming-callout {
+  max-width: 760px;
+  margin: 1.75rem auto 0;
+}
+
+.chapter-upcoming-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.chapter-upcoming-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.chapter-upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.chapter-upcoming-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 29, 92, 0.1);
+}
+
+.chapter-upcoming-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.chapter-upcoming-info {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.chapter-upcoming-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chapter-upcoming-title-line strong {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.chapter-upcoming-meta {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-top: 0.2rem;
+}
+
+.chapter-upcoming-desc {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  margin: 0.3rem 0 0;
+  line-height: 1.45;
+}
+
+.chapter-upcoming-cta {
+  padding: 0.55rem 1.05rem;
+  font-size: 0.8rem;
+}
+
 

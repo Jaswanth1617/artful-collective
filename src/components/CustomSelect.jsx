@@ -56,7 +56,12 @@ export function CustomSingleSelect({
           <span className="custom-select-arrow" />
         </div>
 
-        <div className="custom-select-options">
+        <div
+          className="custom-select-options"
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
+        >
           {options.map((opt) => (
             <div
               key={opt}
@@ -159,7 +164,12 @@ export function CustomMultiSelect({
           <span className="custom-select-arrow" />
         </div>
 
-        <div className="custom-select-options">
+        <div
+          className="custom-select-options"
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
+        >
           {options.map((opt) => {
             const isChecked = selected.includes(opt);
             const inputId = `${id}-${opt.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;

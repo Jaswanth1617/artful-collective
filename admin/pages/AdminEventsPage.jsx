@@ -13,7 +13,7 @@ const EMPTY_FORM = {
   title: '',
   short_summary: '',
   description: '',
-  category: 'Workshop',
+  category: '',
   tag: '',
   instructor: '',
   schedule_label: '',
@@ -28,18 +28,6 @@ const EMPTY_FORM = {
   static_image_url: '',
   status: 'Published',
 };
-
-const CATEGORIES = [
-  'Workshop',
-  'Theatre',
-  'Movement & Dance',
-  'Folk Arts',
-  'Martial Arts',
-  'Exhibition',
-  'Camp',
-  'Teacher Training',
-  'Community Gathering',
-];
 
 export default function AdminEventsPage() {
   const { notify } = useOutletContext();
@@ -65,30 +53,49 @@ export default function AdminEventsPage() {
   const loadEvents = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      if (statusFilter) params.set('status', statusFilter);
-      if (eventTypeFilter) params.set('event_type', eventTypeFilter);
-      if (search.trim()) params.set('search', search.trim());
-      const data = await adminRequest(`/api/admin/events?${params.toString()}`);
+      const data = await adminRequest('/api/admin/events');
       setEvents(data.events || []);
     } catch (err) {
       notify(err.message || 'Failed to load chapter events.', 'error');
     } finally {
       setLoading(false);
     }
-  }, [eventTypeFilter, notify, search, statusFilter]);
+  }, [notify]);
 
   useEffect(() => {
     document.title = 'Chapters & Events — ARTful Admin';
     loadEvents();
   }, [loadEvents]);
 
+  const filteredEvents = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return events.filter((ev) => {
+      if (statusFilter && ev.status !== statusFilter) return false;
+      if (eventTypeFilter && ev.event_type !== eventTypeFilter) return false;
+      if (q) {
+        const haystack = [
+          ev.title,
+          ev.category,
+          ev.tag,
+          ev.instructor,
+          ev.venue,
+          ev.short_summary,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [eventTypeFilter, events, search, statusFilter]);
+
   const eventsByChapter = useMemo(() => {
     const grouped = {};
     for (const ch of CHAPTERS) {
       grouped[ch.id] = { existing: [], upcoming: [], total: 0 };
     }
-    for (const ev of events) {
+    for (const ev of filteredEvents) {
       const bucket = grouped[ev.chapter] || grouped['chapter-03'];
       if (ev.event_type === 'existing') {
         bucket.existing.push(ev);
@@ -98,7 +105,7 @@ export default function AdminEventsPage() {
       bucket.total += 1;
     }
     return grouped;
-  }, [events]);
+  }, [filteredEvents]);
 
   const slugTitleMap = useMemo(() => {
     const map = {};
@@ -109,10 +116,10 @@ export default function AdminEventsPage() {
   }, [events]);
 
   const targetOptionsForSelectedChapter = useMemo(() => {
-    return (eventsByChapter[form.chapter]?.existing || []).slice().sort((a, b) =>
-      (a.display_order || 0) - (b.display_order || 0)
-    );
-  }, [eventsByChapter, form.chapter]);
+    return events
+      .filter((ev) => ev.chapter === form.chapter && ev.event_type === 'existing')
+      .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+  }, [events, form.chapter]);
 
   const visibleChapters = useMemo(() => {
     if (selectedChapter === 'all') return CHAPTERS;
@@ -126,7 +133,7 @@ export default function AdminEventsPage() {
       chapter: chapterId,
       event_type: eventType,
       parent_slug: eventType === 'upcoming' ? parentItem?.slug || '' : '',
-      category: parentItem?.category || 'Workshop',
+      category: parentItem?.category || '',
       instructor: parentItem?.instructor || '',
       venue: parentItem?.venue || '',
       status: eventType === 'existing' ? 'Published' : 'Published',
@@ -149,7 +156,7 @@ export default function AdminEventsPage() {
       title: ev.title || '',
       short_summary: ev.short_summary || '',
       description: ev.description || '',
-      category: ev.category || 'Workshop',
+      category: ev.category || '',
       tag: ev.tag || '',
       instructor: ev.instructor || '',
       schedule_label: ev.schedule_label || '',
@@ -287,9 +294,15 @@ export default function AdminEventsPage() {
                       {ev.item_number ? `${ev.item_number} · ` : ''}
                       {ev.title}
                     </strong>
-                    {ev.event_type === 'upcoming' && ev.parent_slug && (
+                    {ev.event_type === 'upcoming' && (
                       <div className="adm-muted">
-                        Target: <strong>{slugTitleMap[ev.parent_slug] || ev.parent_slug}</strong>
+                        {ev.parent_slug ? (
+                          <>
+                            Target: <strong>{slugTitleMap[ev.parent_slug] || ev.parent_slug}</strong>
+                          </>
+                        ) : (
+                          'Scope: Whole Chapter'
+                        )}
                       </div>
                     )}
                     {ev.short_summary && <div className="adm-muted">{ev.short_summary}</div>}
@@ -589,17 +602,17 @@ export default function AdminEventsPage() {
                     onChange={(e) => setForm((p) => ({ ...p, parent_slug: e.target.value }))}
                   >
                     <option value="">
-                      — Select programme (shows only on matching programme page) —
+                      All items in this Chapter (shows across this chapter only)
                     </option>
                     {targetOptionsForSelectedChapter.map((opt) => (
                       <option key={opt.slug} value={opt.slug}>
-                        {opt.item_number ? `${opt.item_number} · ` : ''}
+                        Only on: {opt.item_number ? `${opt.item_number} · ` : ''}
                         {opt.title}
                       </option>
                     ))}
                   </select>
                   <small className="adm-muted">
-                    Choose the exact item (e.g., Theatre, Film Making, I Have a Dream) where this upcoming event should appear.
+                    Leave as &quot;All items in this Chapter&quot; to show across this chapter&apos;s pages, or pick a specific item (e.g., I Have a Dream) to show only on that page.
                   </small>
                 </div>
               )}
@@ -617,17 +630,13 @@ export default function AdminEventsPage() {
                 </div>
                 <div className="adm-field">
                   <label htmlFor="ev-cat">Category</label>
-                  <select
+                  <input
                     id="ev-cat"
+                    type="text"
+                    placeholder="e.g., Workshop, Theatre, Exhibition"
                     value={form.category}
                     onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
                 <div className="adm-field">
                   <label htmlFor="ev-tag">Display Tag</label>

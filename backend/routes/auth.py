@@ -1,5 +1,5 @@
 from flask import Blueprint, g, jsonify
-from backend.auth import log_admin_action, require_admin
+from backend.auth import invalidate_auth_cache, log_admin_action, require_admin
 from backend.db import execute
 
 auth_bp = Blueprint("admin_auth", __name__, url_prefix="/api/admin/auth")
@@ -50,6 +50,7 @@ def record_login_audit():
 @require_admin
 def record_logout_audit():
     admin = g.current_admin
+    invalidate_auth_cache(auth_user_id=str(admin["auth_user_id"]), token=g.access_token)
     log_admin_action(
         action="ADMIN_LOGOUT",
         entity_type="admin_session",

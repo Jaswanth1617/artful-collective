@@ -3,7 +3,7 @@ import uuid
 import bcrypt
 from flask import Blueprint, g, jsonify, request
 import requests
-from backend.auth import log_admin_action, require_super_admin
+from backend.auth import invalidate_auth_cache, log_admin_action, require_super_admin
 from backend.config import Config
 from backend.db import execute, fetch_all, fetch_one, get_conn
 
@@ -227,6 +227,9 @@ def update_admin_account(account_id: str):
         ),
     )
 
+    if existing.get("auth_user_id"):
+        invalidate_auth_cache(auth_user_id=str(existing["auth_user_id"]))
+
     log_admin_action(
         action="UPDATE_ADMIN_ACCOUNT",
         entity_type="admin",
@@ -264,6 +267,7 @@ def delete_admin_account(account_id: str):
 
     execute("DELETE FROM public.admins WHERE id = %s", (account_id,))
     if existing.get("auth_user_id"):
+        invalidate_auth_cache(auth_user_id=str(existing["auth_user_id"]))
         try:
             _delete_supabase_auth_user(str(existing["auth_user_id"]))
         except Exception:

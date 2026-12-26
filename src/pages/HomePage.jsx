@@ -7,6 +7,7 @@ import { heroStats, impactMarqueeStats, pathways } from '../data/impact';
 import { scrollToSectionId } from '../components/Header';
 import StatCounter from '../components/StatCounter';
 import { DisciplineBadgeIcon, FlagshipTagIcon, ImpactIcon } from '../components/Icons';
+import ChapterUpcomingCallout, { UpcomingEventBadge } from '../components/ChapterUpcomingCallout';
 import { useRevealObserver } from '../hooks/useRevealObserver';
 
 function ImpactMarqueeGroup({ hidden = false }) {
@@ -145,7 +146,22 @@ export default function HomePage() {
     });
   }, [existingChapterEvents, loadedFromApi]);
 
-  useRevealObserver(`home-${existingChapterEvents.length}`);
+  const upcomingByChapter = useMemo(() => {
+    const grouped = {
+      'chapter-01': [],
+      'chapter-02': [],
+      'chapter-03': [],
+      'chapter-04': [],
+    };
+    for (const ev of upcomingChapterEvents) {
+      if (grouped[ev.chapter]) {
+        grouped[ev.chapter].push(ev);
+      }
+    }
+    return grouped;
+  }, [upcomingChapterEvents]);
+
+  useRevealObserver(`home-${existingChapterEvents.length}-${upcomingChapterEvents.length}`);
 
   return (
     <>
@@ -251,47 +267,54 @@ export default function HomePage() {
               From the rhythm of Paraiyattam to the discipline of Silambattam — our programs draw equally from
               inherited tradition and contemporary inquiry.
             </p>
+            <ChapterUpcomingCallout events={upcomingByChapter['chapter-01']} compact />
           </div>
 
           <div className="disciplines-grid">
-            {displayedDisciplines.map((d) => (
-              <Link
-                key={d.slug || d.id}
-                to={`/discipline/${d.id}`}
-                className={`discipline-card ${d.themeClass} reveal-item`}
-                id={`discipline-${d.num}`}
-              >
-                <div className="card-media-side">
-                  <div className="card-media-bg" />
-                  <img src={d.cardImage} alt={d.name} className="card-media-img" />
-                </div>
-                <div className="card-info-side">
-                  <div className="card-badge-icon" aria-hidden="true">
-                    <DisciplineBadgeIcon slug={d.slug} />
+            {displayedDisciplines.map((d) => {
+              const hasTargetedUpcoming = upcomingByChapter['chapter-01'].some(
+                (ev) => ev.parent_slug && ev.parent_slug.toLowerCase() === (d.slug || '').toLowerCase()
+              );
+              return (
+                <Link
+                  key={d.slug || d.id}
+                  to={`/discipline/${d.id}`}
+                  className={`discipline-card ${d.themeClass} reveal-item`}
+                  id={`discipline-${d.num}`}
+                >
+                  <div className="card-media-side">
+                    <div className="card-media-bg" />
+                    <img src={d.cardImage} alt={d.name} className="card-media-img" />
                   </div>
-                  <h3 className="card-name">{d.name}</h3>
-                  <p className="card-tagline">
-                    {d.taglineLines.map((line, i) => (
-                      <Fragment key={line}>
-                        {line}
-                        {i < d.taglineLines.length - 1 && <br />}
-                      </Fragment>
-                    ))}
-                  </p>
-                  <div className="card-arrow-action" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                      <path
-                        d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                  <div className="card-info-side">
+                    <div className="card-badge-icon" aria-hidden="true">
+                      <DisciplineBadgeIcon slug={d.slug} />
+                    </div>
+                    <h3 className="card-name">{d.name}</h3>
+                    {hasTargetedUpcoming && <UpcomingEventBadge />}
+                    <p className="card-tagline">
+                      {d.taglineLines.map((line, i) => (
+                        <Fragment key={line}>
+                          {line}
+                          {i < d.taglineLines.length - 1 && <br />}
+                        </Fragment>
+                      ))}
+                    </p>
+                    <div className="card-arrow-action" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <path
+                          d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="disciplines-campus-banner reveal-item">
@@ -319,37 +342,44 @@ export default function HomePage() {
                 Specialized training programs bridging traditional craftsmanship with modern technology and creative
                 entrepreneurship.
               </p>
+              <ChapterUpcomingCallout events={upcomingByChapter['chapter-02']} compact />
             </div>
 
             <div className="workshops-grid">
-              {displayedWorkshops.map((w) => (
-                <Link
-                  key={w.slug || w.id}
-                  to={`/workshop/${w.slug || w.id}`}
-                  className="workshop-card reveal-item"
-                  data-workshop-id={w.num}
-                >
-                  <div className="card-header">
-                    <span className="workshop-tag">{w.cardTag}</span>
-                    <span className="workshop-num">{w.id}</span>
-                  </div>
-                  <h3 className="workshop-title">{w.title}</h3>
-                  <div className="card-footer">
-                    <span className="workshop-schedule">{w.cardSchedule}</span>
-                    <div className="arrow-btn" aria-hidden="true">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M1 8H15M15 8L8 1M15 8L8 15"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+              {displayedWorkshops.map((w) => {
+                const hasTargetedUpcoming = upcomingByChapter['chapter-02'].some(
+                  (ev) => ev.parent_slug && ev.parent_slug.toLowerCase() === (w.slug || '').toLowerCase()
+                );
+                return (
+                  <Link
+                    key={w.slug || w.id}
+                    to={`/workshop/${w.slug || w.id}`}
+                    className="workshop-card reveal-item"
+                    data-workshop-id={w.num}
+                  >
+                    <div className="card-header">
+                      <span className="workshop-tag">{w.cardTag}</span>
+                      <span className="workshop-num">{w.id}</span>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                    <h3 className="workshop-title">{w.title}</h3>
+                    {hasTargetedUpcoming && <UpcomingEventBadge />}
+                    <div className="card-footer">
+                      <span className="workshop-schedule">{w.cardSchedule}</span>
+                      <div className="arrow-btn" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path
+                            d="M1 8H15M15 8L8 1M15 8L8 15"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
@@ -399,43 +429,50 @@ export default function HomePage() {
               Immersive arts camps, educational empowerment programs, and public exhibitions celebrating living heritage and
               unseen viewpoints.
             </p>
+            <ChapterUpcomingCallout events={upcomingByChapter['chapter-03']} compact />
           </div>
 
           <div className="flagship-grid">
-            {displayedFlagshipEvents.map((ev) => (
-              <Link
-                key={ev.slug || ev.id}
-                to={`/event/${ev.id}`}
-                className="flagship-card reveal-item"
-                data-event-id={ev.num}
-              >
-                <img
-                  src={ev.cardImage}
-                  alt={ev.title}
-                  className="flagship-card-bg"
-                  style={{ objectPosition: ev.cardObjectPosition }}
-                />
-                <div className="flagship-card-content">
-                  <span className={`flagship-tag flagship-tag--${ev.tagVariant}`}>
-                    <FlagshipTagIcon variant={ev.tagVariant} />
-                    {ev.tag}
-                  </span>
-                  <h3 className="flagship-title">{ev.title}</h3>
-                  <p className="flagship-card-desc">{ev.cardDesc}</p>
-                </div>
-                <div className="arrow-btn" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M2 8H14M14 8L8.5 2.5M14 8L8.5 13.5"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-              </Link>
-            ))}
+            {displayedFlagshipEvents.map((ev) => {
+              const hasTargetedUpcoming = upcomingByChapter['chapter-03'].some(
+                (uev) => uev.parent_slug && uev.parent_slug.toLowerCase() === (ev.slug || '').toLowerCase()
+              );
+              return (
+                <Link
+                  key={ev.slug || ev.id}
+                  to={`/event/${ev.id}`}
+                  className="flagship-card reveal-item"
+                  data-event-id={ev.num}
+                >
+                  <img
+                    src={ev.cardImage}
+                    alt={ev.title}
+                    className="flagship-card-bg"
+                    style={{ objectPosition: ev.cardObjectPosition }}
+                  />
+                  <div className="flagship-card-content">
+                    <span className={`flagship-tag flagship-tag--${ev.tagVariant}`}>
+                      <FlagshipTagIcon variant={ev.tagVariant} />
+                      {ev.tag}
+                    </span>
+                    {hasTargetedUpcoming && <UpcomingEventBadge />}
+                    <h3 className="flagship-title">{ev.title}</h3>
+                    <p className="flagship-card-desc">{ev.cardDesc}</p>
+                  </div>
+                  <div className="arrow-btn" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M2 8H14M14 8L8.5 2.5M14 8L8.5 13.5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -454,13 +491,16 @@ export default function HomePage() {
               Tailored learning tracks designed for different life stages — fostering curiosity in children, leadership in
               youth, and professional growth in adults.
             </p>
+            <ChapterUpcomingCallout events={upcomingByChapter['chapter-04']} compact />
           </div>
 
           <div className="pathways-grid">
             {displayedPathways.map((p) => {
               const pathwaySlug = p.slug || `pathway-${p.title.toLowerCase()}`;
               const pathwayUpcoming = upcomingChapterEvents.filter(
-                (ev) => ev.chapter === 'chapter-04' && ev.parent_slug === pathwaySlug
+                (ev) =>
+                  ev.chapter === 'chapter-04' &&
+                  (!ev.parent_slug || ev.parent_slug.toLowerCase() === pathwaySlug)
               );
               return (
                 <div key={p.title} className="pathway-card reveal-item">
@@ -502,9 +542,21 @@ export default function HomePage() {
                             marginTop: '0.35rem',
                           }}
                         >
-                          <span style={{ fontSize: '0.88rem', fontWeight: 500 }}>
-                            {ev.title}
-                            {ev.event_date ? ` · ${ev.event_date}` : ''}
+                          <span
+                            style={{
+                              fontSize: '0.88rem',
+                              fontWeight: 500,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.4rem',
+                              flexWrap: 'wrap',
+                            }}
+                          >
+                            <UpcomingEventBadge />
+                            <span>
+                              {ev.title}
+                              {ev.event_date ? ` · ${ev.event_date}` : ''}
+                            </span>
                           </span>
                           <Link
                             to={`/enroll?event=${ev.id}`}

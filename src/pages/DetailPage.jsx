@@ -5,6 +5,7 @@ import { workshops } from '../data/workshops';
 import { flagshipEvents } from '../data/events';
 import { getChapterLabel } from '../data/chapters';
 import MediaSlideshow from '../components/MediaSlideshow';
+import { UpcomingEventBadge } from '../components/ChapterUpcomingCallout';
 
 export default function DetailPage({ kind }) {
   const { id } = useParams();
@@ -144,16 +145,12 @@ export default function DetailPage({ kind }) {
 
   const itemUpcoming = useMemo(() => {
     const targetSlug = (resolved.itemSlug || '').toLowerCase();
-    const targetTitle = (resolved.title || '').toLowerCase();
     return liveUpcoming.filter((ev) => {
       if (ev.chapter !== chapterId) return false;
-      if (ev.parent_slug) {
-        return ev.parent_slug.toLowerCase() === targetSlug;
-      }
-      // Fallback only when parent_slug wasn't explicitly set
-      return Boolean(targetTitle && ev.category && ev.category.toLowerCase() === targetTitle);
+      if (!ev.parent_slug) return true;
+      return ev.parent_slug.toLowerCase() === targetSlug;
     });
-  }, [chapterId, liveUpcoming, resolved.itemSlug, resolved.title]);
+  }, [chapterId, liveUpcoming, resolved.itemSlug]);
 
   useEffect(() => {
     if (resolved.title) {
@@ -307,31 +304,60 @@ export default function DetailPage({ kind }) {
                           border: '1px solid rgba(15, 29, 92, 0.1)',
                         }}
                       >
-                        <div style={{ flex: '1 1 220px' }}>
-                          <strong style={{ color: 'var(--color-text-primary)' }}>{ev.title}</strong>
-                          <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
-                            {[
-                              ev.event_date,
-                              [ev.start_time, ev.end_time].filter(Boolean).join(' – '),
-                              ev.venue,
-                              ev.max_capacity != null
-                                ? `${Math.max(0, ev.max_capacity - (ev.registered_count || 0))} seats left`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' · ') || 'Schedule announced'}
-                          </div>
-                          {ev.description && (
-                            <p
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '0.85rem',
+                            flex: '1 1 240px',
+                          }}
+                        >
+                          {ev.cover_image_url && (
+                            <img
+                              src={ev.cover_image_url}
+                              alt={ev.title}
                               style={{
-                                margin: '0.35rem 0 0',
-                                fontSize: '0.85rem',
-                                color: 'var(--color-text-muted)',
+                                width: '64px',
+                                height: '64px',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                                flexShrink: 0,
                               }}
-                            >
-                              {ev.description}
-                            </p>
+                            />
                           )}
+                          <div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
+                              <strong style={{ color: 'var(--color-text-primary)' }}>{ev.title}</strong>
+                              <UpcomingEventBadge />
+                            </div>
+                            <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+                              {[
+                                ev.event_date,
+                                [ev.start_time, ev.end_time].filter(Boolean).join(' – '),
+                                ev.venue,
+                                ev.instructor,
+                                ev.cohort_limit,
+                                ev.max_capacity != null
+                                  ? `${Math.max(0, ev.max_capacity - (ev.registered_count || 0))} seats left`
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ') || 'Schedule announced'}
+                            </div>
+                            {(ev.short_summary || ev.description) && (
+                              <p
+                                style={{
+                                  margin: '0.35rem 0 0',
+                                  fontSize: '0.85rem',
+                                  color: 'var(--color-text-muted)',
+                                }}
+                              >
+                                {ev.short_summary && ev.short_summary !== ev.description
+                                  ? `${ev.short_summary}${ev.description ? ` — ${ev.description}` : ''}`
+                                  : ev.description}
+                              </p>
+                            )}
+                          </div>
                         </div>
                         <Link to={`/enroll?event=${ev.id}`} className="btn btn-primary">
                           Register &rarr;

@@ -1,5 +1,14 @@
 import { supabase } from '../../src/utils/supabase';
 
+const GET_CACHE_TTL_MS = 20_000;
+const _getCache = new Map(); // path -> { expiresAt, data }
+const _inFlightGets = new Map(); // path -> Promise
+
+export function clearAdminApiCache() {
+  _getCache.clear();
+  _inFlightGets.clear();
+}
+
 async function getAccessToken() {
   if (!supabase) return null;
   const { data } = await supabase.auth.getSession();
@@ -7,50 +16,85 @@ async function getAccessToken() {
 }
 
 export async function adminRequest(path, options = {}) {
-  const token = options.token || (await getAccessToken());
-  if (!token) {
-    throw new Error('Not authenticated.');
+  const method = (options.method || 'GET').toUpperCase();
+  const isCacheableGet =
+    method === 'GET' && !options.responseType && !options.fresh && !options.token;
+
+  if (isCacheableGet) {
+    const cached = _getCache.get(path);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+    const existing = _inFlightGets.get(path);
+    if (existing) {
+      return existing;
+    }
+  } else if (method !== 'GET') {
+    clearAdminApiCache();
   }
 
-  const headers = {
-    ...(options.headers || {}),
-    Authorization: `Bearer ${token}`,
-  };
+  const runFetch = async () => {
+    const token = options.token || (await getAccessToken());
+    if (!token) {
+      throw new Error('Not authenticated.');
+    }
 
-  if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
-    headers['Content-Type'] = 'application/json';
-  }
+    const headers = {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${token}`,
+    };
 
-  const res = await fetch(path, {
-    ...options,
-    headers,
-    body:
-      options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
-        ? JSON.stringify(options.body)
-        : options.body,
-  });
+    if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
 
-  if (options.responseType === 'blob') {
+    const res = await fetch(path, {
+      ...options,
+      method,
+      headers,
+      body:
+        options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
+          ? JSON.stringify(options.body)
+          : options.body,
+    });
+
+    if (options.responseType === 'blob') {
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        const err = new Error(errJson.error || `Request failed (${res.status})`);
+        err.status = res.status;
+        throw err;
+      }
+      return res.blob();
+    }
+
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const errJson = await res.json().catch(() => ({}));
-      const err = new Error(errJson.error || `Request failed (${res.status})`);
+      const err = new Error(data.error || `Request failed (${res.status})`);
       err.status = res.status;
+      err.data = data;
       throw err;
     }
-    return res.blob();
+
+    if (isCacheableGet) {
+      _getCache.set(path, { expiresAt: Date.now() + GET_CACHE_TTL_MS, data });
+    }
+    return data;
+  };
+
+  if (!isCacheableGet) {
+    return runFetch();
   }
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`);
-    err.status = res.status;
-    err.data = data;
-    throw err;
-  }
-  return data;
+  const promise = runFetch().finally(() => {
+    _inFlightGets.delete(path);
+  });
+  _inFlightGets.set(path, promise);
+  return promise;
 }
 
 export async function uploadEventImagesWithProgress(eventId, files, isCover, onProgress) {
+  clearAdminApiCache();
   const token = await getAccessToken();
   if (!token) throw new Error('Not authenticated.');
 
@@ -79,6 +123,7 @@ export async function uploadEventImagesWithProgress(eventId, files, isCover, onP
         body = {};
       }
       if (xhr.status >= 200 && xhr.status < 300) {
+        clearAdminApiCache();
         resolve(body);
       } else {
         reject(new Error(body.error || `Upload failed (${xhr.status})`));
@@ -91,6 +136,7 @@ export async function uploadEventImagesWithProgress(eventId, files, isCover, onP
 }
 
 export async function replaceEventImageWithProgress(imageId, file, onProgress) {
+  clearAdminApiCache();
   const token = await getAccessToken();
   if (!token) throw new Error('Not authenticated.');
 
@@ -116,9 +162,10 @@ export async function replaceEventImageWithProgress(imageId, file, onProgress) {
         body = {};
       }
       if (xhr.status >= 200 && xhr.status < 300) {
+        clearAdminApiCache();
         resolve(body);
       } else {
-        reject(new Error(body.error || `Replace failed (${xhr.status})`));
+        reject(new Error(body.error || `Image replacement failed (${xhr.status})`));
       }
     };
 

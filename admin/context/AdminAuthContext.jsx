@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../src/utils/supabase';
-import { adminRequest } from '../services/adminApi';
+import { adminRequest, clearAdminApiCache } from '../services/adminApi';
 
 const AdminAuthContext = createContext(null);
 
@@ -10,43 +10,65 @@ export function AdminAuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const signingInRef = useRef(false);
+  const verifyInFlightRef = useRef({ token: null, promise: null });
+  const verifiedTokenRef = useRef({ token: null, admin: null });
 
-  const verifyAdminWithBackend = useCallback(async (currentSession) => {
-    if (!currentSession?.access_token) {
+  const verifyAdminWithBackend = useCallback(async (currentSession, forceRefresh = false) => {
+    const token = currentSession?.access_token || null;
+    if (!token) {
+      verifiedTokenRef.current = { token: null, admin: null };
       setSession(null);
       setAdmin(null);
       setLoading(false);
       return { admin: null, error: '' };
     }
 
-    try {
-      const res = await adminRequest('/api/admin/auth/me', {
-        token: currentSession.access_token,
-      });
+    if (!forceRefresh && verifiedTokenRef.current.token === token && verifiedTokenRef.current.admin) {
       setSession(currentSession);
-      setAdmin(res.admin);
+      setAdmin(verifiedTokenRef.current.admin);
       setAuthError('');
-      return { admin: res.admin, error: '' };
-    } catch (err) {
-      const status = err?.status;
-      const isDenied = status === 401 || status === 403;
-
-      if (isDenied && supabase) {
-        await supabase.auth.signOut().catch(() => {});
-      }
-
-      setSession(null);
-      setAdmin(null);
-
-      const message = isDenied
-        ? err.message || 'This account does not have active administrator access.'
-        : 'Cannot reach the Flask backend server on port 5000. Start it with "npm run server" and try again.';
-
-      setAuthError(message);
-      return { admin: null, error: message };
-    } finally {
       setLoading(false);
+      return { admin: verifiedTokenRef.current.admin, error: '' };
     }
+
+    if (verifyInFlightRef.current.token === token && verifyInFlightRef.current.promise) {
+      return verifyInFlightRef.current.promise;
+    }
+
+    const promise = (async () => {
+      try {
+        const res = await adminRequest('/api/admin/auth/me', { token });
+        verifiedTokenRef.current = { token, admin: res.admin };
+        setSession(currentSession);
+        setAdmin(res.admin);
+        setAuthError('');
+        return { admin: res.admin, error: '' };
+      } catch (err) {
+        const status = err?.status;
+        const isDenied = status === 401 || status === 403;
+
+        if (isDenied && supabase) {
+          await supabase.auth.signOut().catch(() => {});
+        }
+
+        verifiedTokenRef.current = { token: null, admin: null };
+        setSession(null);
+        setAdmin(null);
+
+        const message = isDenied
+          ? err.message || 'This account does not have active administrator access.'
+          : 'Cannot reach the Flask backend server on port 5000. Start it with "npm run server" and try again.';
+
+        setAuthError(message);
+        return { admin: null, error: message };
+      } finally {
+        verifyInFlightRef.current = { token: null, promise: null };
+        setLoading(false);
+      }
+    })();
+
+    verifyInFlightRef.current = { token, promise };
+    return promise;
   }, []);
 
   useEffect(() => {
@@ -63,9 +85,11 @@ export function AdminAuthProvider({ children }) {
       verifyAdminWithBackend(data?.session || null);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!mounted || signingInRef.current) return;
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!mounted || signingInRef.current || event === 'INITIAL_SESSION') return;
       if (!nextSession) {
+        verifiedTokenRef.current = { token: null, admin: null };
+        clearAdminApiCache();
         setSession(null);
         setAdmin(null);
         setLoading(false);
@@ -84,6 +108,7 @@ export function AdminAuthProvider({ children }) {
     async (email, password) => {
       if (!supabase) throw new Error('Supabase client is not configured.');
       setAuthError('');
+      clearAdminApiCache();
       signingInRef.current = true;
 
       try {
@@ -97,7 +122,8 @@ export function AdminAuthProvider({ children }) {
         }
 
         const { admin: verifiedAdmin, error: verifyError } = await verifyAdminWithBackend(
-          data.session
+          data.session,
+          true
         );
         if (!verifiedAdmin) {
           throw new Error(
@@ -105,7 +131,7 @@ export function AdminAuthProvider({ children }) {
           );
         }
 
-        await adminRequest('/api/admin/auth/login-audit', {
+        void adminRequest('/api/admin/auth/login-audit', {
           method: 'POST',
           token: data.session.access_token,
         }).catch(() => {});
@@ -119,17 +145,21 @@ export function AdminAuthProvider({ children }) {
   );
 
   const signOut = useCallback(async () => {
-    if (session?.access_token) {
-      await adminRequest('/api/admin/auth/logout-audit', {
+    const activeToken = session?.access_token;
+    verifiedTokenRef.current = { token: null, admin: null };
+    clearAdminApiCache();
+    setSession(null);
+    setAdmin(null);
+
+    if (activeToken) {
+      void adminRequest('/api/admin/auth/logout-audit', {
         method: 'POST',
-        token: session.access_token,
+        token: activeToken,
       }).catch(() => {});
     }
     if (supabase) {
       await supabase.auth.signOut().catch(() => {});
     }
-    setSession(null);
-    setAdmin(null);
   }, [session]);
 
   return (
@@ -142,7 +172,7 @@ export function AdminAuthProvider({ children }) {
         isSuperAdmin: admin?.role === 'super_admin',
         signIn,
         signOut,
-        refreshAdmin: () => verifyAdminWithBackend(session),
+        refreshAdmin: () => verifyAdminWithBackend(session, true),
       }}
     >
       {children}

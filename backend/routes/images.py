@@ -52,7 +52,38 @@ def list_all_images():
         params,
     )
 
-    return jsonify({"images": [_serialize_image(r, g.access_token) for r in rows]})
+    signed_by_provider = {}
+    grouped = {}
+    for r in rows:
+        grouped.setdefault(r["storage_provider"], []).append(r)
+    for provider, items in grouped.items():
+        storage = get_storage_backend(provider)
+        signed_by_provider.update(
+            storage.get_signed_urls(items, expires_in=3600, access_token=g.access_token)
+        )
+
+    return jsonify(
+        {
+            "images": [
+                {
+                    "id": str(img["id"]),
+                    "event_id": str(img["event_id"]),
+                    "event_title": img.get("event_title"),
+                    "storage_provider": img["storage_provider"],
+                    "bucket_name": img["bucket_name"],
+                    "storage_path": img["storage_path"],
+                    "file_name": img["file_name"],
+                    "mime_type": img["mime_type"],
+                    "file_size_bytes": img["file_size_bytes"],
+                    "is_cover": img["is_cover"],
+                    "display_order": img["display_order"],
+                    "url": signed_by_provider.get(img["storage_path"]),
+                    "created_at": img["created_at"].isoformat() if img.get("created_at") else None,
+                }
+                for img in rows
+            ]
+        }
+    )
 
 
 @images_bp.post("/events/<event_id>/images")

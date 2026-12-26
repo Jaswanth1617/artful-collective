@@ -97,7 +97,26 @@ def list_events():
             (
                 SELECT COUNT(*)::int FROM public.registrations r
                 WHERE r.event_id = e.id AND r.registration_status != 'Cancelled'
-            ) AS registered_count
+            ) AS registered_count,
+            COALESCE((
+                SELECT json_agg(
+                    json_build_object(
+                        'id', ei.id::text,
+                        'event_id', ei.event_id::text,
+                        'storage_provider', ei.storage_provider,
+                        'storage_path', ei.storage_path,
+                        'file_name', ei.file_name,
+                        'mime_type', ei.mime_type,
+                        'file_size_bytes', ei.file_size_bytes,
+                        'is_cover', ei.is_cover,
+                        'display_order', ei.display_order,
+                        'created_at', ei.created_at
+                    )
+                    ORDER BY ei.is_cover DESC, ei.display_order ASC, ei.created_at ASC
+                )
+                FROM public.event_images ei
+                WHERE ei.event_id = e.id
+            ), '[]'::json) AS raw_images
         FROM public.events e
         WHERE {" AND ".join(clauses)}
         ORDER BY e.chapter ASC, e.event_type DESC, e.display_order ASC, e.event_date DESC NULLS LAST, e.created_at DESC
@@ -105,37 +124,30 @@ def list_events():
         params,
     )
 
-    event_ids = [r["id"] for r in rows]
-    images_by_event = {}
-    if event_ids:
-        img_rows = fetch_all(
-            """
-            SELECT * FROM public.event_images
-            WHERE event_id = ANY(%s)
-            ORDER BY is_cover DESC, display_order ASC, created_at ASC
-            """,
-            (event_ids,),
-        )
+    all_raw_imgs = [img for r in rows for img in (r.get("raw_images") or [])]
+    signed_map = {}
+    if all_raw_imgs:
         storage = get_storage_backend()
-        for img in img_rows:
-            signed_url = storage.get_signed_url(
-                img["storage_path"],
-                mime_type=img["mime_type"],
-                expires_in=3600,
-                access_token=g.access_token,
-            )
-            images_by_event.setdefault(str(img["event_id"]), []).append(
+        signed_map = storage.get_signed_urls(
+            all_raw_imgs, expires_in=3600, access_token=g.access_token
+        )
+
+    images_by_event = {}
+    for r in rows:
+        ev_id = str(r["id"])
+        for img in r.get("raw_images") or []:
+            images_by_event.setdefault(ev_id, []).append(
                 {
-                    "id": str(img["id"]),
-                    "event_id": str(img["event_id"]),
+                    "id": img["id"],
+                    "event_id": img["event_id"],
                     "storage_provider": img["storage_provider"],
                     "file_name": img["file_name"],
                     "mime_type": img["mime_type"],
                     "file_size_bytes": img["file_size_bytes"],
                     "is_cover": img["is_cover"],
                     "display_order": img["display_order"],
-                    "url": signed_url,
-                    "created_at": img["created_at"].isoformat() if img["created_at"] else None,
+                    "url": signed_map.get(img["storage_path"]),
+                    "created_at": img["created_at"],
                 }
             )
 

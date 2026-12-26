@@ -2,11 +2,34 @@ from abc import ABC, abstractmethod
 from io import BytesIO
 from pathlib import Path
 import re
+import threading
+import time
 import uuid
 from PIL import Image, UnidentifiedImageError
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 import requests
+from requests.adapters import HTTPAdapter
 from backend.config import Config
+
+_storage_session = None
+_signed_url_lock = threading.Lock()
+_SIGNED_URL_CACHE = {}  # (bucket, storage_path) -> (expires_at, signed_url)
+
+
+def _get_storage_session() -> requests.Session:
+    global _storage_session
+    if _storage_session is None:
+        s = requests.Session()
+        adapter = HTTPAdapter(pool_connections=10, pool_maxsize=20)
+        s.mount("https://", adapter)
+        s.mount("http://", adapter)
+        _storage_session = s
+    return s
+
+
+def invalidate_signed_url(bucket: str, storage_path: str) -> None:
+    with _signed_url_lock:
+        _SIGNED_URL_CACHE.pop((bucket, storage_path), None)
 
 PIL_FORMAT_TO_MIME = {
     "JPEG": ("image/jpeg", ".jpg"),
@@ -101,6 +124,23 @@ class StorageBackend(ABC):
     ) -> str:
         raise NotImplementedError
 
+    def get_signed_urls(
+        self,
+        items: list,
+        expires_in: int = 3600,
+        access_token: str = None,
+    ) -> dict:
+        """Batch-resolve signed URLs keyed by storage_path."""
+        return {
+            item["storage_path"]: self.get_signed_url(
+                item["storage_path"],
+                mime_type=item.get("mime_type", "image/jpeg"),
+                expires_in=expires_in,
+                access_token=access_token,
+            )
+            for item in items
+        }
+
     @abstractmethod
     def download_bytes(self, storage_path: str, access_token: str = None) -> bytes:
         raise NotImplementedError
@@ -131,9 +171,10 @@ class SupabaseStorageBackend(StorageBackend):
         url = f"{self.base_url}/storage/v1/object/{self.bucket}/{storage_path}"
         headers = self._headers(access_token=access_token, content_type=mime_type)
         headers["x-upsert"] = "true"
-        res = requests.post(url, headers=headers, data=raw_bytes, timeout=25)
+        res = _get_storage_session().post(url, headers=headers, data=raw_bytes, timeout=25)
         if res.status_code not in (200, 201):
             raise RuntimeError(f"Supabase Storage upload failed ({res.status_code}): {res.text}")
+        invalidate_signed_url(self.bucket, storage_path)
         return {
             "storage_provider": self.provider_name,
             "bucket_name": self.bucket,
@@ -143,9 +184,19 @@ class SupabaseStorageBackend(StorageBackend):
     def delete(self, storage_path: str, access_token: str = None) -> None:
         url = f"{self.base_url}/storage/v1/object/{self.bucket}/{storage_path}"
         headers = self._headers(access_token=access_token)
-        res = requests.delete(url, headers=headers, timeout=15)
+        res = _get_storage_session().delete(url, headers=headers, timeout=15)
+        invalidate_signed_url(self.bucket, storage_path)
         if res.status_code not in (200, 204, 404):
             raise RuntimeError(f"Supabase Storage delete failed ({res.status_code}): {res.text}")
+
+    def _normalize_signed_url(self, signed_rel: str) -> str:
+        if signed_rel.startswith("http"):
+            return signed_rel
+        return f"{self.base_url}/storage/v1{signed_rel}"
+
+    def _proxy_fallback(self, storage_path: str, mime_type: str) -> str:
+        token = create_media_proxy_token(storage_path, self.bucket, mime_type)
+        return f"/api/storage/signed/{token}"
 
     def get_signed_url(
         self,
@@ -154,21 +205,99 @@ class SupabaseStorageBackend(StorageBackend):
         expires_in: int = 3600,
         access_token: str = None,
     ) -> str:
+        return self.get_signed_urls(
+            [{"storage_path": storage_path, "mime_type": mime_type}],
+            expires_in=expires_in,
+            access_token=access_token,
+        )[storage_path]
+
+    def get_signed_urls(
+        self,
+        items: list,
+        expires_in: int = 3600,
+        access_token: str = None,
+    ) -> dict:
+        if not items:
+            return {}
+
+        now = time.time()
+        cache_ttl = min(max(60, expires_in - 180), 1500)
+        resolved = {}
+        missing = []
+
+        with _signed_url_lock:
+            for item in items:
+                path = item["storage_path"]
+                cached = _SIGNED_URL_CACHE.get((self.bucket, path))
+                if cached and cached[0] > now:
+                    resolved[path] = cached[1]
+                else:
+                    missing.append(item)
+
+        if not missing:
+            return resolved
+
         bearer = self.service_key or access_token
         if bearer:
-            url = f"{self.base_url}/storage/v1/object/sign/{self.bucket}/{storage_path}"
+            missing_paths = [m["storage_path"] for m in missing]
+            batch_url = f"{self.base_url}/storage/v1/object/sign/{self.bucket}"
             headers = self._headers(access_token=access_token, content_type="application/json")
-            res = requests.post(url, headers=headers, json={"expiresIn": expires_in}, timeout=10)
-            if res.status_code == 200:
-                signed_rel = res.json().get("signedURL") or res.json().get("signedUrl")
-                if signed_rel:
-                    if signed_rel.startswith("http"):
-                        return signed_rel
-                    return f"{self.base_url}/storage/v1{signed_rel}"
+            try:
+                res = _get_storage_session().post(
+                    batch_url,
+                    headers=headers,
+                    json={"paths": missing_paths, "expiresIn": expires_in},
+                    timeout=10,
+                )
+                if res.status_code == 200:
+                    payload = res.json()
+                    if isinstance(payload, list):
+                        for entry in payload:
+                            path = entry.get("path")
+                            signed_rel = entry.get("signedURL") or entry.get("signedUrl")
+                            if path and signed_rel:
+                                full_url = self._normalize_signed_url(signed_rel)
+                                resolved[path] = full_url
+                                with _signed_url_lock:
+                                    _SIGNED_URL_CACHE[(self.bucket, path)] = (
+                                        now + cache_ttl,
+                                        full_url,
+                                    )
+            except requests.RequestException:
+                pass
 
-        # Fallback for public published-event rendering when service-role key is not yet in .env
-        token = create_media_proxy_token(storage_path, self.bucket, mime_type)
-        return f"/api/storage/signed/{token}"
+            # Single-item fallback only for paths not resolved by batch endpoint
+            for m in missing:
+                path = m["storage_path"]
+                if path in resolved:
+                    continue
+                single_url = f"{self.base_url}/storage/v1/object/sign/{self.bucket}/{path}"
+                try:
+                    res = _get_storage_session().post(
+                        single_url,
+                        headers=headers,
+                        json={"expiresIn": expires_in},
+                        timeout=10,
+                    )
+                    if res.status_code == 200:
+                        signed_rel = res.json().get("signedURL") or res.json().get("signedUrl")
+                        if signed_rel:
+                            full_url = self._normalize_signed_url(signed_rel)
+                            resolved[path] = full_url
+                            with _signed_url_lock:
+                                _SIGNED_URL_CACHE[(self.bucket, path)] = (
+                                    now + cache_ttl,
+                                    full_url,
+                                )
+                except requests.RequestException:
+                    pass
+
+        for m in missing:
+            path = m["storage_path"]
+            if path not in resolved:
+                resolved[path] = self._proxy_fallback(path, m.get("mime_type", "image/jpeg"))
+
+        return resolved
 
     def download_bytes(self, storage_path: str, access_token: str = None) -> bytes:
         bearer = self.service_key or access_token
@@ -178,7 +307,7 @@ class SupabaseStorageBackend(StorageBackend):
         else:
             url = f"{self.base_url}/storage/v1/object/authenticated/{self.bucket}/{storage_path}"
             headers = {"apikey": self.publishable_key}
-        res = requests.get(url, headers=headers, timeout=20)
+        res = _get_storage_session().get(url, headers=headers, timeout=20)
         if res.status_code != 200:
             raise RuntimeError(f"Supabase Storage download failed ({res.status_code}): {res.text}")
         return res.content

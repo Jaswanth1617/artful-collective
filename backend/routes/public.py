@@ -52,10 +52,9 @@ def list_published_events():
             (event_ids,),
         )
         storage = get_storage_backend()
+        signed_map = storage.get_signed_urls(images, expires_in=3600)
         for img in images:
-            signed_url = storage.get_signed_url(
-                img["storage_path"], mime_type=img["mime_type"], expires_in=3600
-            )
+            signed_url = signed_map.get(img["storage_path"])
             item = {
                 "id": str(img["id"]),
                 "file_name": img["file_name"],

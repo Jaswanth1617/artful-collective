@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Header, { scrollToSectionId } from './components/Header';
 import Footer from './components/Footer';
@@ -10,8 +10,9 @@ import GalleryPage from './pages/GalleryPage';
 import ContactPage from './pages/ContactPage';
 import EnrollPage from './pages/EnrollPage';
 import DetailPage from './pages/DetailPage';
-import AdminApp from '../admin/AdminApp';
 import { useLenisScroll } from './hooks/useLenisScroll';
+
+const AdminApp = lazy(() => import('../admin/AdminApp'));
 
 const ROUTE_TITLES = {
   '/': 'Artful Collective — Chennai, Tamil Nadu',
@@ -92,7 +93,15 @@ function AppShell() {
     <>
       <ScrollAndTitleManager />
       {isAdminRoute ? (
-        <AdminApp />
+        <Suspense
+          fallback={
+            <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
+              Loading Admin Portal...
+            </div>
+          }
+        >
+          <AdminApp />
+        </Suspense>
       ) : (
         <PublicLayout>
           <Routes>
