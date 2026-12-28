@@ -24,6 +24,7 @@ def _open_new_conn():
     return psycopg.connect(
         _conninfo(),
         row_factory=dict_row,
+        prepare_threshold=None,
         connect_timeout=8,
         keepalives=1,
         keepalives_idle=30,

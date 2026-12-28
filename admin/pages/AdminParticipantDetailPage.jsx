@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminRequest } from '../services/adminApi';
 import ConfirmModal from '../components/ConfirmModal';
 
 export default function AdminParticipantDetailPage() {
+  const { adminPath } = useAdminAuth();
   const { id } = useParams();
   const { notify } = useOutletContext();
   const navigate = useNavigate();
@@ -55,7 +57,7 @@ export default function AdminParticipantDetailPage() {
     try {
       await adminRequest(`/api/admin/participants/${id}`, { method: 'DELETE' });
       notify('Participant registration deleted.');
-      navigate('/admin/participants', { replace: true });
+      navigate(adminPath('participants'), { replace: true });
     } catch (err) {
       notify(err.message || 'Failed to delete participant.', 'error');
       setDeleting(false);
@@ -74,7 +76,7 @@ export default function AdminParticipantDetailPage() {
     return (
       <div className="adm-stack">
         <div className="adm-alert is-error">{error || 'Participant not found.'}</div>
-        <Link to="/admin/participants" className="adm-text-link">
+        <Link to={adminPath('participants')} className="adm-text-link">
           &larr; Back to Participants
         </Link>
       </div>
@@ -88,7 +90,7 @@ export default function AdminParticipantDetailPage() {
   return (
     <div className="adm-stack">
       <div className="adm-panel-head">
-        <Link to="/admin/participants" className="adm-text-link">
+        <Link to={adminPath('participants')} className="adm-text-link">
           &larr; Back to Participants
         </Link>
         <button type="button" className="adm-btn is-danger" onClick={() => setConfirmDelete(true)}>

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-admin/
+.vercel/
 functions/node_modules/
 firebase-debug.log
 firebase-debug.*.log
@@ -14,3 +16,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+.vercel
+.env*

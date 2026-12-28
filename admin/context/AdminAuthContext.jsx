@@ -1,10 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../src/utils/supabase';
+import { apiUrl } from '../../src/utils/api';
 import { adminRequest, clearAdminApiCache } from '../services/adminApi';
 
 const AdminAuthContext = createContext(null);
 
-export function AdminAuthProvider({ children }) {
+export function AdminAuthProvider({ children, standalone = false }) {
+  const basePath = standalone ? '' : '/admin';
+  const adminPath = useCallback(
+    (sub = '') => {
+      const clean = String(sub || '').replace(/^\/+/, '');
+      if (!clean) return basePath || '/';
+      return basePath ? `${basePath}/${clean}` : `/${clean}`;
+    },
+    [basePath]
+  );
+
   const [session, setSession] = useState(null);
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -55,9 +66,20 @@ export function AdminAuthProvider({ children }) {
         setSession(null);
         setAdmin(null);
 
-        const message = isDenied
-          ? err.message || 'This account does not have active administrator access.'
-          : 'Cannot reach the Flask backend server on port 5000. Start it with "npm run server" and try again.';
+        let message;
+        if (isDenied) {
+          message = err.message || 'This account does not have active administrator access.';
+        } else if (status >= 500) {
+          message =
+            err.message && err.message !== 'Internal server error.'
+              ? err.message
+              : `Backend API returned an error (${status}). Check the backend server logs and database configuration.`;
+        } else if (apiUrl('')) {
+          message = `Cannot reach the backend API (${apiUrl('')}). Check that the backend deployment is online.`;
+        } else {
+          message =
+            'Cannot reach the Flask backend server on port 5000. Start it with "npm run server" and try again.';
+        }
 
         setAuthError(message);
         return { admin: null, error: message };
@@ -169,6 +191,9 @@ export function AdminAuthProvider({ children }) {
         admin,
         loading,
         authError,
+        standalone,
+        basePath,
+        adminPath,
         isSuperAdmin: admin?.role === 'super_admin',
         signIn,
         signOut,

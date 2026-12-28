@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { resolveMediaUrl } from '../utils/api';
 
 export function UpcomingEventBadge({ label = 'Upcoming Event' }) {
   return <span className="upcoming-event-badge">{label}</span>;
@@ -31,7 +32,7 @@ export default function ChapterUpcomingCallout({ events = [], compact = false })
             <div key={ev.id} className="chapter-upcoming-row">
               {ev.cover_image_url && (
                 <img
-                  src={ev.cover_image_url}
+                  src={resolveMediaUrl(ev.cover_image_url)}
                   alt={ev.title}
                   className="chapter-upcoming-thumb"
                 />

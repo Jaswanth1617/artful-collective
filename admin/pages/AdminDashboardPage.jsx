@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminRequest } from '../services/adminApi';
 
 function RegistrationTrendChart({ data }) {
@@ -68,6 +69,7 @@ function RegistrationTrendChart({ data }) {
 }
 
 export default function AdminDashboardPage() {
+  const { adminPath } = useAdminAuth();
   const [overview, setOverview] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -180,7 +182,7 @@ export default function AdminDashboardPage() {
         <section className="adm-panel">
           <div className="adm-panel-head">
             <h2>Recent Registrations</h2>
-            <Link to="/admin/participants" className="adm-text-link">
+            <Link to={adminPath('participants')} className="adm-text-link">
               View All &rarr;
             </Link>
           </div>
@@ -201,7 +203,7 @@ export default function AdminDashboardPage() {
                   {overview.recent_registrations.map((reg) => (
                     <tr key={reg.id}>
                       <td>
-                        <Link to={`/admin/participants/${reg.id}`} className="adm-text-link">
+                        <Link to={adminPath(`participants/${reg.id}`)} className="adm-text-link">
                           {reg.registration_code}
                         </Link>
                       </td>
@@ -224,7 +226,7 @@ export default function AdminDashboardPage() {
         <section className="adm-panel">
           <div className="adm-panel-head">
             <h2>Recent Enquiries</h2>
-            <Link to="/admin/enquiries" className="adm-text-link">
+            <Link to={adminPath('enquiries')} className="adm-text-link">
               View All &rarr;
             </Link>
           </div>
@@ -252,7 +254,7 @@ export default function AdminDashboardPage() {
       <section className="adm-panel">
         <div className="adm-panel-head">
           <h2>Upcoming Events</h2>
-          <Link to="/admin/events" className="adm-text-link">
+          <Link to={adminPath('events')} className="adm-text-link">
             Manage Events &rarr;
           </Link>
         </div>

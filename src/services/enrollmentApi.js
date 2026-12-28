@@ -1,4 +1,5 @@
 import { supabase } from '../utils/supabase';
+import { apiUrl } from '../utils/api';
 import { sendRegistrationNotification } from './notificationApi';
 
 export async function sendEnrollmentEmail(details) {
@@ -79,7 +80,7 @@ export async function submitEnrollment(dbPayload, emailPackage = {}) {
   // 2. Fallback to Flask backend endpoint if needed
   if (!dbSaved) {
     try {
-      const dbRes = await fetch('/api/public/registrations', {
+      const dbRes = await fetch(apiUrl('/api/public/registrations'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dbPayload),

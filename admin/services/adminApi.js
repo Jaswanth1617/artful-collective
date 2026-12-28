@@ -1,8 +1,27 @@
 import { supabase } from '../../src/utils/supabase';
+import { apiUrl, resolveMediaUrl } from '../../src/utils/api';
 
 const GET_CACHE_TTL_MS = 20_000;
 const _getCache = new Map(); // path -> { expiresAt, data }
 const _inFlightGets = new Map(); // path -> Promise
+
+function normalizePayloadUrls(value) {
+  if (Array.isArray(value)) {
+    return value.map(normalizePayloadUrls);
+  }
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if ((k === 'url' || k === 'cover_image_url') && typeof v === 'string') {
+        out[k] = resolveMediaUrl(v);
+      } else {
+        out[k] = normalizePayloadUrls(v);
+      }
+    }
+    return out;
+  }
+  return value;
+}
 
 export function clearAdminApiCache() {
   _getCache.clear();
@@ -48,7 +67,7 @@ export async function adminRequest(path, options = {}) {
       headers['Content-Type'] = 'application/json';
     }
 
-    const res = await fetch(path, {
+    const res = await fetch(apiUrl(path), {
       ...options,
       method,
       headers,
@@ -68,14 +87,15 @@ export async function adminRequest(path, options = {}) {
       return res.blob();
     }
 
-    const data = await res.json().catch(() => ({}));
+    const rawData = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = new Error(data.error || `Request failed (${res.status})`);
+      const err = new Error(rawData.error || `Request failed (${res.status})`);
       err.status = res.status;
-      err.data = data;
+      err.data = rawData;
       throw err;
     }
 
+    const data = normalizePayloadUrls(rawData);
     if (isCacheableGet) {
       _getCache.set(path, { expiresAt: Date.now() + GET_CACHE_TTL_MS, data });
     }
@@ -106,7 +126,7 @@ export async function uploadEventImagesWithProgress(eventId, files, isCover, onP
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api/admin/events/${eventId}/images`);
+    xhr.open('POST', apiUrl(`/api/admin/events/${eventId}/images`));
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
     xhr.upload.onprogress = (evt) => {
@@ -145,7 +165,7 @@ export async function replaceEventImageWithProgress(imageId, file, onProgress) {
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('PUT', `/api/admin/images/${imageId}/replace`);
+    xhr.open('PUT', apiUrl(`/api/admin/images/${imageId}/replace`));
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
     xhr.upload.onprogress = (evt) => {

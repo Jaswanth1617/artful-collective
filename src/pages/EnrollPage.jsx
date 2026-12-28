@@ -14,6 +14,7 @@ import {
 } from '../data/enrollOptions';
 import { CustomMultiSelect, CustomSingleSelect } from '../components/CustomSelect';
 import { submitEnrollment } from '../services/enrollmentApi';
+import { apiUrl } from '../utils/api';
 
 const initialForm = {
   fullname: '',
@@ -104,7 +105,7 @@ export default function EnrollPage() {
       setLinkedEvent(null);
       return;
     }
-    fetch('/api/public/events')
+    fetch(apiUrl('/api/public/events'))
       .then((r) => (r.ok ? r.json() : { events: [] }))
       .then((data) => {
         const found = (data.events || []).find((ev) => ev.id === eventIdParam);

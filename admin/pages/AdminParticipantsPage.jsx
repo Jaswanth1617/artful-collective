@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
+import { useAdminAuth } from '../context/AdminAuthContext';
 import { adminRequest } from '../services/adminApi';
 import ConfirmModal from '../components/ConfirmModal';
 
 export default function AdminParticipantsPage() {
+  const { adminPath } = useAdminAuth();
   const { notify } = useOutletContext();
   const [items, setItems] = useState([]);
   const [eventsList, setEventsList] = useState([]);
@@ -201,7 +203,7 @@ export default function AdminParticipantsPage() {
                       </td>
                       <td>
                         <div className="adm-row-actions">
-                          <Link to={`/admin/participants/${p.id}`} className="adm-btn adm-btn-sm">
+                          <Link to={adminPath(`participants/${p.id}`)} className="adm-btn adm-btn-sm">
                             View
                           </Link>
                           <button

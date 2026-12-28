@@ -4,6 +4,7 @@ import { disciplines } from '../data/disciplines';
 import { workshops } from '../data/workshops';
 import { flagshipEvents } from '../data/events';
 import { getChapterLabel } from '../data/chapters';
+import { apiUrl, resolveMediaUrl } from '../utils/api';
 import MediaSlideshow from '../components/MediaSlideshow';
 import { UpcomingEventBadge } from '../components/ChapterUpcomingCallout';
 
@@ -21,7 +22,7 @@ export default function DetailPage({ kind }) {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/public/events')
+    fetch(apiUrl('/api/public/events'))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -95,11 +96,11 @@ export default function DetailPage({ kind }) {
 
     const uploadedMedia = (dbMatch?.images || []).map((img, i) => ({
       type: 'image',
-      src: img.url,
+      src: resolveMediaUrl(img.url),
       label: img.file_name || `Uploaded Photo ${i + 1}`,
     }));
     const fallbackMedia = baseItem?.media || (dbMatch?.cover_image_url
-      ? [{ type: 'image', src: dbMatch.cover_image_url, label: dbMatch.title }]
+      ? [{ type: 'image', src: resolveMediaUrl(dbMatch.cover_image_url), label: dbMatch.title }]
       : []);
     const media = uploadedMedia.length > 0 ? uploadedMedia : fallbackMedia;
 

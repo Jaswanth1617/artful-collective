@@ -18,9 +18,24 @@ class Config:
         "ADMIN_SIGNING_SECRET", "artful-dev-signing-secret-change-in-prod"
     )
     FLASK_PORT = int(os.getenv("FLASK_PORT", "5000"))
-    CORS_ORIGINS = os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5000"
-    ).split(",")
+    CORS_ORIGINS = [
+        o.strip().rstrip("/")
+        for o in [
+            *os.getenv(
+                "CORS_ORIGINS",
+                "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:5000",
+            ).split(","),
+            os.getenv("MAIN_SITE_URL", ""),
+            os.getenv("ADMIN_SITE_URL", ""),
+        ]
+        if o.strip()
+    ]
+    ALLOW_VERCEL_PREVIEWS = os.getenv("ALLOW_VERCEL_PREVIEWS", "true").lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
     # Modular storage settings (ready for Cloudflare R2 migration)
     STORAGE_PROVIDER = os.getenv("STORAGE_PROVIDER", "supabase")

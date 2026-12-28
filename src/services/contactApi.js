@@ -1,4 +1,5 @@
 import { supabase } from '../utils/supabase';
+import { apiUrl } from '../utils/api';
 import { sendEnquiryNotification } from './notificationApi';
 
 export async function submitContactEnquiry(payload) {
@@ -31,7 +32,7 @@ export async function submitContactEnquiry(payload) {
 
   if (!dbSaved) {
     try {
-      const res = await fetch('/api/public/enquiries', {
+      const res = await fetch(apiUrl('/api/public/enquiries'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(row),

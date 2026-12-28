@@ -4,7 +4,10 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:vite": "vite",
+    "dev:admin": "vite --config vite.admin.config.mjs",
     "build": "vite build",
+    "build:main": "vite build --mode main",
+    "build:admin": "vite build --config vite.admin.config.mjs",
     "preview": "vite preview",
     "server": "python -m backend.app",
     "server:node": "node server.js"

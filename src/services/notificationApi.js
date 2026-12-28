@@ -1,3 +1,5 @@
+import { apiUrl } from '../utils/api';
+
 const WEB3FORMS_ACCESS_KEY =
   import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '0b448041-8c7f-4983-ace4-c567e6f3792f';
 const ADMIN_NOTIFICATION_EMAIL =
@@ -276,7 +278,7 @@ async function submitViaWeb3FormsAttempt(sendForm, hasFile) {
 export async function dispatchAdminEmail({ formType, subject, fromName, replyTo, message, payload, fileInput }) {
   // Prefer backend SMTP delivery when configured on the Flask server
   try {
-    const backendRes = await fetch('/api/public/notify', {
+    const backendRes = await fetch(apiUrl('/api/public/notify'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ form_type: formType, payload }),

@@ -4,6 +4,7 @@ import { heroArches, homeDisciplines } from '../data/disciplines';
 import { workshops } from '../data/workshops';
 import { flagshipEvents } from '../data/events';
 import { heroStats, impactMarqueeStats, pathways } from '../data/impact';
+import { apiUrl, resolveMediaUrl } from '../utils/api';
 import { scrollToSectionId } from '../components/Header';
 import StatCounter from '../components/StatCounter';
 import { DisciplineBadgeIcon, FlagshipTagIcon, ImpactIcon } from '../components/Icons';
@@ -48,7 +49,7 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/public/events')
+    fetch(apiUrl('/api/public/events'))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -82,7 +83,7 @@ export default function HomePage() {
         slug: ev.slug,
         name: ev.title,
         themeClass: base.themeClass || 'theme-indigo',
-        cardImage: ev.cover_image_url || base.cardImage || '/theatre1.JPG',
+        cardImage: resolveMediaUrl(ev.cover_image_url) || base.cardImage || '/theatre1.JPG',
         taglineLines: lines,
       };
     });
@@ -121,7 +122,7 @@ export default function HomePage() {
         tag: ev.tag || base.tag || ev.category || 'EVENT',
         tagVariant: base.tagVariant || 'amber',
         cardDesc: ev.short_summary || base.cardDesc || ev.description || '',
-        cardImage: ev.cover_image_url || base.cardImage || '/I have a dream/IMG_8019.JPG',
+        cardImage: resolveMediaUrl(ev.cover_image_url) || base.cardImage || '/I have a dream/IMG_8019.JPG',
         cardObjectPosition: base.cardObjectPosition || 'center center',
       };
     });

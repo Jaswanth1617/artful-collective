@@ -14,12 +14,13 @@ const PAGE_TITLES = {
 };
 
 export default function AdminLayout() {
-  const { admin, isSuperAdmin, signOut } = useAdminAuth();
+  const { admin, isSuperAdmin, signOut, standalone, adminPath } = useAdminAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const publicSiteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || '').trim();
 
   const notify = (message, tone = 'success') => {
     setToast({ message, tone, id: Date.now() });
@@ -30,22 +31,28 @@ export default function AdminLayout() {
 
   const handleLogout = async () => {
     await signOut();
-    navigate('/admin/login', { replace: true });
+    navigate(adminPath('login'), { replace: true });
   };
 
+  const normalizedRoute = standalone
+    ? location.pathname === '/'
+      ? '/admin'
+      : `/admin${location.pathname}`
+    : location.pathname;
+
   const currentTitle =
-    PAGE_TITLES[location.pathname] ||
-    (location.pathname.startsWith('/admin/participants/') ? 'Participant Details' : 'Admin Portal');
+    PAGE_TITLES[normalizedRoute] ||
+    (normalizedRoute.startsWith('/admin/participants/') ? 'Participant Details' : 'Admin Portal');
 
   const navItems = [
-    { to: '/admin', label: 'Dashboard', end: true },
-    { to: '/admin/participants', label: 'Participants' },
-    { to: '/admin/events', label: 'Chapters & Events' },
-    { to: '/admin/images', label: 'Event Images' },
-    { to: '/admin/enquiries', label: 'Enquiries' },
-    ...(isSuperAdmin ? [{ to: '/admin/accounts', label: 'Admin Management' }] : []),
-    { to: '/admin/logs', label: 'Activity Logs' },
-    { to: '/admin/settings', label: 'Settings' },
+    { to: adminPath(''), label: 'Dashboard', end: true },
+    { to: adminPath('participants'), label: 'Participants' },
+    { to: adminPath('events'), label: 'Chapters & Events' },
+    { to: adminPath('images'), label: 'Event Images' },
+    { to: adminPath('enquiries'), label: 'Enquiries' },
+    ...(isSuperAdmin ? [{ to: adminPath('accounts'), label: 'Admin Management' }] : []),
+    { to: adminPath('logs'), label: 'Activity Logs' },
+    { to: adminPath('settings'), label: 'Settings' },
   ];
 
   return (
@@ -82,9 +89,20 @@ export default function AdminLayout() {
         </nav>
 
         <div className="adm-sidebar-footer">
-          <Link to="/" className="adm-nav-link adm-nav-secondary">
-            View Public Site &rarr;
-          </Link>
+          {standalone && publicSiteUrl ? (
+            <a
+              href={publicSiteUrl}
+              className="adm-nav-link adm-nav-secondary"
+              target="_blank"
+              rel="noreferrer"
+            >
+              View Public Site &rarr;
+            </a>
+          ) : !standalone ? (
+            <Link to="/" className="adm-nav-link adm-nav-secondary">
+              View Public Site &rarr;
+            </Link>
+          ) : null}
           <button type="button" className="adm-nav-link adm-nav-logout" onClick={handleLogout}>
             Logout
           </button>
@@ -133,7 +151,7 @@ export default function AdminLayout() {
                     </span>
                   </div>
                   <Link
-                    to="/admin/settings"
+                    to={adminPath('settings')}
                     className="adm-profile-menu-item"
                     onClick={() => setProfileOpen(false)}
                   >

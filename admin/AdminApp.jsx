@@ -25,15 +25,21 @@ function AdminPageFallback() {
   );
 }
 
-export default function AdminApp() {
+export default function AdminApp({ standalone = false }) {
+  const loginPath = standalone ? '/login' : '/admin/login';
+  const rootPath = standalone ? '/' : '/admin';
+
   return (
-    <AdminAuthProvider>
+    <AdminAuthProvider standalone={standalone}>
       <BackgroundGraphics />
       <Suspense fallback={<AdminPageFallback />}>
         <Routes>
-          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path={loginPath} element={<AdminLoginPage />} />
+          {standalone && (
+            <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+          )}
           <Route
-            path="/admin"
+            path={rootPath}
             element={
               <AdminGuard>
                 <AdminLayout />
@@ -57,7 +63,7 @@ export default function AdminApp() {
             <Route path="logs" element={<AdminLogsPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
-          <Route path="*" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<Navigate to={rootPath} replace />} />
         </Routes>
       </Suspense>
     </AdminAuthProvider>

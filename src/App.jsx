@@ -87,7 +87,8 @@ function PublicLayout({ children }) {
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isAdminRoute = pathname.startsWith('/admin');
+  const isMainOnly = import.meta.env.MODE === 'main';
+  const isAdminRoute = !isMainOnly && pathname.startsWith('/admin');
 
   return (
     <>

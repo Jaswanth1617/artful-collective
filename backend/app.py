@@ -1,4 +1,17 @@
+import importlib.machinery
+import importlib.util
 from pathlib import Path
+import sys
+
+# Support running directly from inside backend/ (e.g., Vercel Root Directory = "backend")
+_PKG_DIR = Path(__file__).resolve().parent
+if "backend" not in sys.modules and importlib.util.find_spec("backend") is None:
+    _pkg = importlib.util.module_from_spec(
+        importlib.machinery.ModuleSpec("backend", None, is_package=True)
+    )
+    _pkg.__path__ = [str(_PKG_DIR)]
+    sys.modules["backend"] = _pkg
+
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
@@ -13,7 +26,7 @@ from backend.routes.enquiries import enquiries_bp
 from backend.routes.accounts import accounts_bp
 from backend.routes.logs import logs_bp
 
-DIST_DIR = Path(__file__).resolve().parent.parent / "dist"
+DIST_DIR = _PKG_DIR.parent / "dist"
 
 
 def create_app() -> Flask:
@@ -21,9 +34,13 @@ def create_app() -> Flask:
     app.config["SECRET_KEY"] = Config.FLASK_SECRET_KEY
     app.config["MAX_CONTENT_LENGTH"] = Config.MAX_IMAGE_BYTES + (2 * 1024 * 1024)
 
+    allowed_origins = list(Config.CORS_ORIGINS)
+    if Config.ALLOW_VERCEL_PREVIEWS:
+        allowed_origins.append(r"^https://.*\.vercel\.app$")
+
     CORS(
         app,
-        resources={r"/api/*": {"origins": Config.CORS_ORIGINS}},
+        resources={r"/api/*": {"origins": allowed_origins}},
         supports_credentials=True,
         allow_headers=["Content-Type", "Authorization"],
         methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -52,7 +69,8 @@ def create_app() -> Flask:
         app.logger.exception("Unhandled backend exception: %s", err)
         return jsonify({"error": "Internal server error."}), 500
 
-    # Serve built Vite SPA in production when dist/ exists
+    # Serve built Vite SPA in combined local/production mode when dist/ exists;
+    # otherwise expose a clean JSON root response for standalone backend deployments.
     if DIST_DIR.exists():
 
         @app.get("/", defaults={"path": ""})
@@ -64,6 +82,11 @@ def create_app() -> Flask:
             if path and target.is_file():
                 return send_from_directory(DIST_DIR, path)
             return send_from_directory(DIST_DIR, "index.html")
+    else:
+
+        @app.get("/")
+        def backend_root():
+            return jsonify({"service": "ARTful Collective API", "status": "ok"})
 
     return app
 

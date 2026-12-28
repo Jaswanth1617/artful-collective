@@ -24,7 +24,7 @@ def _get_storage_session() -> requests.Session:
         s.mount("https://", adapter)
         s.mount("http://", adapter)
         _storage_session = s
-    return s
+    return _storage_session
 
 
 def invalidate_signed_url(bucket: str, storage_path: str) -> None:

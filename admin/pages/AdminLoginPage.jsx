@@ -3,15 +3,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
 export default function AdminLoginPage() {
-  const { admin, loading, authError, signIn } = useAdminAuth();
+  const { admin, loading, authError, signIn, standalone, adminPath } = useAdminAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const publicSiteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || '').trim();
 
-  const redirectTo = location.state?.from || '/admin';
+  const redirectTo = location.state?.from || adminPath('');
 
   useEffect(() => {
     document.title = 'Admin Login — ARTful Collective';
@@ -96,9 +97,15 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="adm-login-footer">
-          <Link to="/" className="adm-text-link">
-            &larr; Return to ARTful Public Website
-          </Link>
+          {standalone && publicSiteUrl ? (
+            <a href={publicSiteUrl} className="adm-text-link">
+              &larr; Return to ARTful Public Website
+            </a>
+          ) : !standalone ? (
+            <Link to="/" className="adm-text-link">
+              &larr; Return to ARTful Public Website
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>
